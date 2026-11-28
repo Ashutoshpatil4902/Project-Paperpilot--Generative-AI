@@ -1,0 +1,42 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# --- Dataset copies and derived data: never commit (QASPER licence) ---
+data/*
+!data/README.md
+*.parquet
+*.arrow
+
+# --- Index caches and runtime state (rebuilt locally) ---
+cache/
+indexes/
+*.faiss
+*.npy
+var/
+
+# --- Evaluation outputs (large; summaries go in docs/) ---
+results/raw/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
