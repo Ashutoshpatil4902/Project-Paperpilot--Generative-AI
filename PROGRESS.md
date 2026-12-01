@@ -75,3 +75,72 @@ Links: PR `part3/week1-proposal`
 Next:
 - Fix the held-out split (`eval/heldout_split.json`, seeded) and commit the metrics code.
 - Review the answer-format contract (`docs/interfaces.md`) with Akhil and Ashutosh.
+
+## Week 2 - 2026-12-01 - Krishna (Part 3)
+
+Completed:
+- PR #2 review round 1 (Ashutosh): split the work into 5 logical commits, linked issues #3 and #4,
+  added `pip install -e .` to the README setup; the split-check script now creates `results/` itself.
+- PR #2 review round 2: limited the proposal and gap list to the agreed scope (commit 329daa6).
+- Held-out split fixed in `eval/heldout_split.json` (commit a6978cf):
+  - heldout = all 1,451 questions of the QASPER test split (416 papers); majority answer types:
+    875 extractive, 267 abstractive, 210 yes/no, 99 unanswerable
+  - heldout_small = 150 of them, stratified by answer type, seed 2026 (90 / 28 / 22 / 10),
+    for expensive runs such as whole-paper prompting
+  - development = 1,169 train + validation papers
+  - each list carries a SHA-256; `python scripts/make_heldout_split.py --check` detects edits
+- Metrics: official QASPER evaluator vendored unchanged (Apache 2.0). Wrapper adds evidence
+  precision/recall, yes/no accuracy, unanswerable precision/recall, dropped unknown citations,
+  latency and token summaries. Adapter maps Part 1 passage IDs (`paperid:s3:p2`) to paragraph text.
+- Regression set fixed in `eval/regression_set.json`: 20 questions from the validation split
+  (6 extractive, 5 abstractive, 5 yes/no, 4 unanswerable), one per paper, text evidence only;
+  `--check` confirms none is in the held-out split.
+- Citation audit prepared: procedure in `docs/citation_audit.md` (seeded sample of 100 answers,
+  labelling rules, independent labelling, Cohen's kappa, resolving disagreements) and
+  `scripts/citation_audit.py` to create the label sheets and score them.
+- Paper-length count for the whole-paper baseline (`scripts/count_paper_tokens.py`).
+- `docs/part3-evaluation.md`: Part 3 plan and what evaluation needs from `docs/interfaces.md`.
+
+Decisions:
+- Scope (outcome of the week 1 open point, decided in the PR #2 review on 2026-12-01):
+  mandatory = F1-F6, N1-N4, paper upload and the guide's evaluation plan; everything else is
+  listed as optional extensions (proposal section 14), to be chosen together at a sync.
+- A question counts as gold-unanswerable only if all annotators marked it unanswerable.
+- A missing prediction scores 0 for evidence, the same rule as the official evaluator.
+- Regression questions come from validation, never from the held-out test split.
+
+Experiments and results:
+- 36 offline tests pass. The metrics wrapper reproduces the official Answer F1 and Evidence F1
+  exactly, including 50 randomised prediction sets.
+- Paper length, 1,169 development papers (tiktoken o200k_base estimate, + 500 tokens for the
+  prompt; output in `results/paper_lengths_development.json`):
+  - tokens per paper: mean 5,541, median 5,252, p90 8,349, p95 10,463, max 36,973
+  - papers exceeding the context limit: 8k = 165 (14.1%), 16k = 17 (1.5%), 32k = 2 (0.2%),
+    128k = 0
+  - Consequence: with a 128k-context model every paper fits, so the whole-paper baseline is
+    feasible; retrieval then has to earn its place through lower cost and latency and better
+    evidence, not through fitting the paper. With an 8k model, 14% of papers would be truncated.
+
+Obstacles:
+- `make_heldout_split.py` failed with `ModuleNotFoundError: No module named 'paperpilot'`
+  because the editable install was missing from the virtual environment.
+- While adding this entry, an editor paste replaced the formatting of earlier PROGRESS entries.
+
+Fixes:
+- Re-ran `pip install -e .` (already documented in the README setup).
+- Restored `PROGRESS.md` with `git restore` before committing; this entry is appended only.
+
+Coordination:
+- Reviewed Akhil's `feature/ai-core` branch: his passage IDs match the evaluation code. Raised
+  sentence IDs, conversion of uploaded papers, who runs the baselines, a results file-name
+  mismatch in the alignment scripts and the missing `pandas` dependency.
+
+Links: PR #2, issues #3 and #4, commits 329daa6, 6c384b4, 81bcc82, a6978cf, 0bb12f5 and the
+following commits on branch `part3/heldout-split-and-metrics`
+
+Next week:
+- Open the week 2 PR once PR #2 is merged.
+- Agree `docs/interfaces.md` with Akhil and Ashutosh at the sync; confirm the LLM and its
+  context size, which decides the whole-paper baseline row above.
+- Whole-paper and BM25 baseline runs on the development split once Part 1's generator is ready
+  (week 4 deliverable).
