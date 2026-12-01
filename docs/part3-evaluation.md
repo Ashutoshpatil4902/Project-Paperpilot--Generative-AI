@@ -13,6 +13,9 @@ Every number in the final report must be reproducible by one command from a clea
 | `src/paperpilot/evaluation/gold.py` | Converts Hugging Face rows to the evaluator's JSON shape; maps Part 1 passage IDs (`{paper_id}:s{i}:p{j}`) to paragraph text. |
 | `src/paperpilot/evaluation/metrics.py` | Official scores + extra metrics (below); converts shared-format answer records into predictions. |
 | `scripts/evaluate_predictions.py` | Scores a predictions file on `heldout`, `heldout_small` or a development split. |
+| `eval/regression_set.json` + `scripts/make_regression_set.py` | Fixed 20-question regression set from the validation split (6 extractive, 5 abstractive, 5 yes/no, 4 unanswerable; one question per paper; text evidence only). `--check` verifies it and confirms none is in the held-out split. |
+| `src/paperpilot/evaluation/audit.py` + `scripts/citation_audit.py` | Citation audit: seeded sample of 100 answers, label sheets for two labellers, unsupported-answer rate and Cohen's kappa. Procedure: `docs/citation_audit.md`. |
+| `src/paperpilot/evaluation/context_length.py` + `scripts/count_paper_tokens.py` | Tokens per development paper and how many exceed 8k / 16k / 32k / 128k contexts, for the whole-paper baseline. Output: `results/paper_lengths_development.json`. |
 
 ## Metrics
 
@@ -47,7 +50,7 @@ Sentence-level evidence metrics (using `highlighted_evidence`) follow once Part 
 | Week | Deliverable | Status |
 |---|---|---|
 | 1 | Proposal draft, gap list, QASPER label check | PR #2 |
-| 2 | Held-out split and metrics code | this branch |
+| 2 | Held-out split and metrics code; regression set, citation audit tools and paper-length count prepared early | this branch |
 | 4 | Whole-paper and BM25 baseline results on development | |
 | 9 | Full held-out results | |
 | 10 | Ablations and citation audit | |
@@ -60,5 +63,7 @@ Sentence-level evidence metrics (using `highlighted_evidence`) follow once Part 
 pip install -r requirements.txt && pip install -e .
 pytest -q                                              # offline tests
 python scripts/make_heldout_split.py --check           # verify the fixed split
+python scripts/make_regression_set.py --check          # verify the regression set
+python scripts/count_paper_tokens.py                   # paper lengths for the whole-paper baseline
 python scripts/evaluate_predictions.py --predictions results/run.jsonl --subset heldout_small
 ```
