@@ -1,0 +1,34 @@
+{
+  "papers": 1169,
+  "tokens": {
+    "mean": 5541,
+    "median": 5252,
+    "p90": 8349,
+    "p95": 10463,
+    "max": 36973
+  },
+  "prompt_overhead_tokens": 500,
+  "exceeding_limit": {
+    "8000": {
+      "papers": 165,
+      "share": 0.1411
+    },
+    "16000": {
+      "papers": 17,
+      "share": 0.0145
+    },
+    "32000": {
+      "papers": 2,
+      "share": 0.0017
+    },
+    "128000": {
+      "papers": 0,
+      "share": 0.0
+    }
+  },
+  "tokenizer": "tiktoken o200k_base (provider-neutral estimate)",
+  "source_splits": [
+    "train",
+    "validation"
+  ]
+}
