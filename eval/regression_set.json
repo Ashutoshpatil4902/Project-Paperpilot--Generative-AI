@@ -1,0 +1,114 @@
+{
+ "description": "PaperPilot regression set: 20 development questions answered after every Part 1 change. IDs only. Do not edit; regenerate only with team agreement.",
+ "source_split": "validation",
+ "seed": 2026,
+ "quotas": {
+  "extractive": 6,
+  "abstractive": 5,
+  "boolean": 5,
+  "none": 4
+ },
+ "questions": [
+  {
+   "paper_id": "2003.03014",
+   "question_id": "0682bf049f96fa603d50f0fdad0b79a5c55f6c97",
+   "answer_type": "boolean"
+  },
+  {
+   "paper_id": "1705.01265",
+   "question_id": "12159f04e0427fe33fa05af6ba8c950f1a5ce5ea",
+   "answer_type": "extractive"
+  },
+  {
+   "paper_id": "1910.14537",
+   "question_id": "186b7978ee33b563a37139adff1da7d51a60f581",
+   "answer_type": "extractive"
+  },
+  {
+   "paper_id": "2003.11562",
+   "question_id": "19cf7884c0c509c189b1e74fe92c149ff59e444b",
+   "answer_type": "abstractive"
+  },
+  {
+   "paper_id": "1910.06036",
+   "question_id": "1d197cbcac7b3f4015416f0152a6692e881ada6c",
+   "answer_type": "extractive"
+  },
+  {
+   "paper_id": "1906.01040",
+   "question_id": "27cf16bc9ef71761b9df6217f00f39f21130ce15",
+   "answer_type": "none"
+  },
+  {
+   "paper_id": "1603.09631",
+   "question_id": "455d4ef8611f62b1361be4f6387b222858bb5e56",
+   "answer_type": "extractive"
+  },
+  {
+   "paper_id": "1811.12254",
+   "question_id": "57f23dfc264feb62f45d9a9e24c60bd73d7fe563",
+   "answer_type": "abstractive"
+  },
+  {
+   "paper_id": "1909.13104",
+   "question_id": "58355e2a782bf145b61ee2a3e0e426119985c179",
+   "answer_type": "abstractive"
+  },
+  {
+   "paper_id": "2003.04642",
+   "question_id": "5c88d601e8fca96bffebfa9ef22331ecf31c6d75",
+   "answer_type": "boolean"
+  },
+  {
+   "paper_id": "1902.09243",
+   "question_id": "63488da6c7aff9e374561a24ba224e9ce7f65e40",
+   "answer_type": "none"
+  },
+  {
+   "paper_id": "2002.01664",
+   "question_id": "75df70ce7aa714ec4c6456d0c51f82a16227f2cb",
+   "answer_type": "abstractive"
+  },
+  {
+   "paper_id": "1906.10225",
+   "question_id": "7784d321ccc64db5141113b6783e4ba92fdd4b20",
+   "answer_type": "none"
+  },
+  {
+   "paper_id": "1703.10344",
+   "question_id": "77c34f1033702278f7f044806c1eba0c6ecb8b04",
+   "answer_type": "boolean"
+  },
+  {
+   "paper_id": "1609.00425",
+   "question_id": "a87a009c242d57c51fc94fe312af5e02070f898b",
+   "answer_type": "extractive"
+  },
+  {
+   "paper_id": "1810.05241",
+   "question_id": "b2ecfd5480a2a4be98730e2d646dfb84daedab17",
+   "answer_type": "none"
+  },
+  {
+   "paper_id": "1605.03481",
+   "question_id": "b85fc420eb2f77f6f14f375cc1fcc5155eb5c0a8",
+   "answer_type": "boolean"
+  },
+  {
+   "paper_id": "2004.04721",
+   "question_id": "bfc1de5fa4da2f0e301fd22aea19cf01e2bb5b31",
+   "answer_type": "extractive"
+  },
+  {
+   "paper_id": "2003.03106",
+   "question_id": "c0bee6539eb6956a7347daa9d2419b367bd02064",
+   "answer_type": "boolean"
+  },
+  {
+   "paper_id": "1910.08293",
+   "question_id": "f0b1d8c0a44dbe8d444a5dbe2d9c3d51e048a6f6",
+   "answer_type": "abstractive"
+  }
+ ],
+ "sha256": "c3c114f80e643f01ec7a1d3ac3d03afe5342a115fe1d416981744a5d9c16d4bb"
+}
