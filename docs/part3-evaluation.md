@@ -1,0 +1,64 @@
+# Part 3 — Evaluation and quality (owner: Krishna)
+
+Purpose: show whether PaperPilot works, how well, and where it fails (Team Guide §6, §8).
+Every number in the final report must be reproducible by one command from a clean clone.
+
+## What is in the repository
+
+| File | What it does |
+|---|---|
+| `eval/heldout_split.json` | Fixed evaluation split (IDs only). `heldout` = every question of the QASPER **test** split; `heldout_small` = seeded, answer-type-stratified sample of 150 of them for expensive runs; `development` = train + validation papers. Each list carries a SHA-256 so hand edits are detected. |
+| `scripts/make_heldout_split.py` | Creates the split once; `--check` verifies the committed file. Refuses to overwrite. |
+| `src/paperpilot/evaluation/official_qasper_evaluator.py` | The official QASPER evaluator (allenai/qasper-led-baseline, Apache 2.0), vendored **unchanged** so our Answer F1 / Evidence F1 are comparable with published numbers. |
+| `src/paperpilot/evaluation/gold.py` | Converts Hugging Face rows to the evaluator's JSON shape; maps Part 1 passage IDs (`{paper_id}:s{i}:p{j}`) to paragraph text. |
+| `src/paperpilot/evaluation/metrics.py` | Official scores + extra metrics (below); converts shared-format answer records into predictions. |
+| `scripts/evaluate_predictions.py` | Scores a predictions file on `heldout`, `heldout_small` or a development split. |
+
+## Metrics
+
+| Metric | Definition | Source |
+|---|---|---|
+| Answer F1 (+ by type) | Token F1 after SQuAD normalisation, max over annotators | Official evaluator |
+| Evidence F1 | Paragraph-set F1 against gold evidence paragraphs, max over annotators; missing prediction = 0 | Official evaluator |
+| Evidence precision / recall | P and R of the annotator reference with the best evidence F1 (same rule as official) | Ours |
+| Yes/no accuracy | Over questions with ≥ 1 boolean reference; correct if the normalised answer equals any boolean reference | Ours |
+| Unanswerable precision / recall | Gold unanswerable = **all** annotators marked it unanswerable; predicted = normalised answer is "unanswerable" (status `not_in_paper` maps to this) | Ours |
+| Unknown citations dropped | Cited paragraph IDs that do not exist in the paper; they never earn evidence credit | Ours |
+| Latency, tokens | n / mean / p50 / p95 from `latency_ms`, `tokens_in`, `tokens_out` | Ours |
+
+Sentence-level evidence metrics (using `highlighted_evidence`) follow once Part 1 adds sentence IDs.
+
+## Fair-evaluation rules (Team Guide §8.3)
+
+1. `eval/heldout_split.json` was fixed in week 2. Nobody tunes prompts, thresholds or models on `heldout`.
+2. Development and tuning use `development` (train + validation) only.
+3. Every run records model name/version, prompt version and settings, and is reported even if it fails.
+
+## What Part 3 needs from Part 1's answer format (input for `docs/interfaces.md`)
+
+- `question_id` exactly as in QASPER (so gold labels can be found).
+- `evidence[].paragraph_id` using the Part 1 scheme `{paper_id}:s{section_index}:p{paragraph_index}` (as in `paperpilot.core.dataset`).
+- `status` ∈ `supported | inferred | not_in_paper`; `not_in_paper` is scored as "Unanswerable".
+- `answer_type` ∈ `extractive | abstractive | yes_no | unanswerable` (QASPER labels).
+- Optional but wanted for the cost/latency comparison: `latency_ms`, `tokens_in`, `tokens_out`, `model`, `prompt_version`.
+
+## Deliverables by week
+
+| Week | Deliverable | Status |
+|---|---|---|
+| 1 | Proposal draft, gap list, QASPER label check | PR #2 |
+| 2 | Held-out split and metrics code | this branch |
+| 4 | Whole-paper and BM25 baseline results on development | |
+| 9 | Full held-out results | |
+| 10 | Ablations and citation audit | |
+| 11 | Test suite passing in a clean clone | |
+| 12 | Final report draft | |
+
+## How to run
+
+```bash
+pip install -r requirements.txt && pip install -e .
+pytest -q                                              # offline tests
+python scripts/make_heldout_split.py --check           # verify the fixed split
+python scripts/evaluate_predictions.py --predictions results/run.jsonl --subset heldout_small
+```
