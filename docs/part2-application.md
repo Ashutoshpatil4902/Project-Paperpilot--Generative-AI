@@ -42,11 +42,11 @@ Mapped from the course specification for PaperPilot (sections 2–3) and the tea
 | Week | Deliverable |
 |---|---|
 | 1 | Repository structure, `.gitignore`, `.env.example`, dependencies, Part 2 plan |
-| 2 | API and interface running with mock answers in the shared format |
+| 2 | API and interface running with mock answers in the shared format (backend done 2 Dec; interface next) |
 | 5 | Paper selection and questions connected to Part 1's first real output |
 | 7 | Evidence panel; sessions with follow-up questions; failure messages |
 | 8 | Section navigator and summary view |
-| 9 | Application metrics: API latency (p50/p95), failure-injection recovery |
+| 9 | *Extension (not required by the spec):* application metrics: API latency (p50/p95), failure-injection recovery |
 | 11 | Feature freeze; bug fixes only; clean-install test with Krishna |
 
 ## Done when (team guide)

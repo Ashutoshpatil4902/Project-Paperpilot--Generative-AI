@@ -4,7 +4,7 @@ PaperPilot answers questions about a research paper and shows the exact sentence
 relies on. Every answer is marked **Supported**, **Inferred** or **Not in paper**. When the paper
 does not answer a question, PaperPilot says so and asks a clarifying question instead of guessing.
 
-> Status: week 1 — repository setup and planning. See [PROGRESS.md](PROGRESS.md).
+> Status: week 2 — backend API running with mock answers (Part 2). See [PROGRESS.md](PROGRESS.md).
 
 ## Team
 
@@ -42,10 +42,39 @@ Requires Python 3.11 or newer.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+pip install -e .                   # makes `paperpilot` importable
 cp .env.example .env               # fill in keys; .env is never committed
 ```
 
-Run and test instructions are added as each part lands.
+## Running the backend API (Part 2)
+
+```bash
+uvicorn paperpilot.app.main:app --app-dir src --reload
+```
+
+API documentation: <http://127.0.0.1:8000/docs>. Until Part 1's module is merged, the API runs with
+`ANSWER_BACKEND=mock`, which serves two small made-up papers in the shared answer format.
+To demonstrate failure handling, set `MOCK_FAIL` to `timeout`, `rate_limit`, `auth` or `malformed`.
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | Server status and active answer backend |
+| GET | `/api/papers` | List papers |
+| GET | `/api/papers/{doc_id}` | Full paper: sections, paragraphs, sentences |
+| GET | `/api/papers/{doc_id}/sections` | Section names |
+| POST | `/api/sessions` | Start a session `{"doc_id": ...}` |
+| GET | `/api/sessions/{session_id}` | Session with every question and answer record |
+| POST | `/api/sessions/{session_id}/questions` | Ask `{"question": ...}`; returns an answer record |
+
+Every error has the shape `{"error": {"code", "message", "retryable"}}`:
+`invalid_request` (400), `not_found` (404), `rate_limited` (429), `malformed_output` (502),
+`auth_failed` / `backend_unavailable` (503), `llm_timeout` (504).
+
+## Running the tests
+
+```bash
+pytest -q
+```
 
 ## Dataset
 
