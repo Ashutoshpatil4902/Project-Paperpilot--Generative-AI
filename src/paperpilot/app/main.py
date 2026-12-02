@@ -1,0 +1,137 @@
+"""PaperPilot backend API (Part 2).
+
+Run:  uvicorn paperpilot.app.main:app --app-dir src --reload     then open http://127.0.0.1:8000
+
+Every error is returned as {"error": {"code", "message", "retryable"}} so the
+interface can show a plain message and offer a retry when it makes sense.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+from . import errors
+from .answer_backend import AnswerBackend, make_backend, validate_record
+from .config import Settings, load_settings
+from .schemas import (
+    AnswerRecord,
+    AskRequest,
+    CreateSessionRequest,
+    Paper,
+    PaperSummary,
+    Session,
+)
+from .sessions import SessionStore
+
+log = logging.getLogger("paperpilot")
+WEB_DIR = Path(__file__).resolve().parents[3] / "frontend"
+
+
+def _error(status: int, code: str, message: str, retryable: bool) -> JSONResponse:
+    return JSONResponse(
+        status_code=status,
+        content={"error": {"code": code, "message": message, "retryable": retryable}},
+    )
+
+
+def create_app(settings: Settings | None = None, backend: AnswerBackend | None = None) -> FastAPI:
+    settings = settings or load_settings()
+    app = FastAPI(title="PaperPilot API", version="0.1.0")
+    store = SessionStore(settings.session_dir)
+
+    # The backend is created lazily so a misconfigured backend (for example
+    # ANSWER_BACKEND=core before Part 1's module exists) gives a clear error
+    # on each request instead of stopping the server from starting.
+    state: dict[str, AnswerBackend] = {}
+    if backend is not None:
+        state["backend"] = backend
+
+    def get_backend() -> AnswerBackend:
+        if "backend" not in state:
+            state["backend"] = make_backend(settings.answer_backend, settings.mock_fail)
+        return state["backend"]
+
+    # ---------- error handling ----------
+
+    @app.exception_handler(errors.AppError)
+    async def _app_error(_: Request, exc: errors.AppError) -> JSONResponse:
+        return _error(exc.status_code, exc.code, exc.message, exc.retryable)
+
+    @app.exception_handler(RequestValidationError)
+    async def _bad_request(_: Request, exc: RequestValidationError) -> JSONResponse:
+        first = exc.errors()[0] if exc.errors() else {}
+        field = ".".join(str(p) for p in first.get("loc", []) if p != "body")
+        msg = first.get("msg", "Invalid request.")
+        return _error(400, "invalid_request", f"{field}: {msg}" if field else msg, False)
+
+    @app.exception_handler(Exception)
+    async def _unexpected(_: Request, exc: Exception) -> JSONResponse:
+        log.exception("Unhandled error", exc_info=exc)
+        return _error(500, "internal_error", "Something went wrong on our side.", True)
+
+    # ---------- API ----------
+
+    @app.get("/api/health")
+    def health() -> dict:
+        return {"status": "ok", "backend": settings.answer_backend}
+
+    @app.get("/api/papers", response_model=list[PaperSummary])
+    def list_papers() -> list[PaperSummary]:
+        return get_backend().list_papers()
+
+    @app.get("/api/papers/{doc_id}", response_model=Paper)
+    def get_paper(doc_id: str) -> Paper:
+        return get_backend().get_paper(doc_id)
+
+    @app.get("/api/papers/{doc_id}/sections", response_model=list[str])
+    def list_sections(doc_id: str) -> list[str]:
+        return [s.name for s in get_backend().get_paper(doc_id).sections]
+
+    @app.post("/api/sessions", response_model=Session, status_code=201)
+    def create_session(body: CreateSessionRequest) -> Session:
+        backend = get_backend()
+        backend.get_paper(body.doc_id)  # 404 if the paper does not exist
+        return store.create(body.doc_id, backend.name)
+
+    @app.get("/api/sessions/{session_id}", response_model=Session)
+    def get_session(session_id: str) -> Session:
+        return store.get(session_id)
+
+    @app.post("/api/sessions/{session_id}/questions", response_model=AnswerRecord)
+    async def ask(session_id: str, body: AskRequest) -> AnswerRecord:
+        session = store.get(session_id)
+        backend = get_backend()
+        try:
+            raw = await asyncio.wait_for(
+                run_in_threadpool(backend.answer, body.question, session.doc_id, session.turns),
+                timeout=settings.answer_timeout_seconds,
+            )
+        except asyncio.TimeoutError:
+            raise errors.BackendTimeout() from None
+        # Validate before saving: a malformed or partial record is never stored or shown.
+        record = validate_record(raw, session.doc_id)
+        store.add_turn(session_id, body.question, record)
+        return record
+
+    # ---------- web interface ----------
+
+    # The interface is served only once frontend/index.html exists.
+    if (WEB_DIR / "index.html").exists():
+        app.mount("/static", StaticFiles(directory=WEB_DIR), name="static")
+
+        @app.get("/", include_in_schema=False)
+        def index() -> FileResponse:
+            return FileResponse(WEB_DIR / "index.html")
+
+    return app
+
+
+app = create_app()
