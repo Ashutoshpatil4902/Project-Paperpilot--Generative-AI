@@ -61,3 +61,22 @@ without the app crashing.
    `list_papers()`, `get_paper(doc_id)`).
 2. Add an optional `clarifications` list (suggested questions) to the shared answer format?
 3. Paper upload (gap 1 above).
+
+## Proposed contract with Part 1 (for `docs/interfaces.md`)
+
+From the review of PR #6. To agree with Akhil and copy into `docs/interfaces.md`:
+
+1. **Function names:** `list_papers()`, `get_paper(doc_id)` and `answer(question, doc_id, history)`.
+2. **Unknown paper:** `get_paper` returns `None` or raises `KeyError`; the API turns both into 404.
+3. **Errors:** Part 1 does not need to import Part 2's error classes. The API translates
+   `KeyError`/`LookupError` → 404, `TimeoutError` or SDK classes named `*Timeout*` → 504,
+   `*RateLimit*` → 429, `*Authentication*` / `*PermissionDenied*` / `*Unauthorized*` → 503,
+   `pydantic.ValidationError` → 502. Anything else is a 500 `internal_error`.
+4. **Timeouts:** the API stops waiting after `ANSWER_TIMEOUT_SECONDS` (default 60), but it cannot
+   cancel the running call. Part 1's LLM client must set its own HTTP timeout shorter than this
+   (for example 45 s), so an abandoned call does not keep using tokens.
+5. **Citations:** the API checks every evidence item against the paper before showing it:
+   the paragraph exists, the section label matches, sentence ids are in range and the quote is
+   exact text from that paragraph. Part 1's citation validator should already guarantee this; the
+   API check is a second safety net (N4).
+6. **Running the app:** use a single server worker; the session store's lock is per process.

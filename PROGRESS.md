@@ -62,3 +62,31 @@ Links: PR #1 (merged), branch `part2/backend-api`
 Next:
 - Web interface (paper selector, chat, evidence panel, section navigator) on the mock backend.
 - Agree `docs/interfaces.md` with Akhil and Krishna.
+
+## Week 2 (update) - 2026-12-05 - Ashutosh (Part 2)
+
+Completed (fixes from Krishna's review of PR #6):
+- Citation check (N4): the API now rejects any answer whose evidence cites a paragraph that is not
+  in the paper, a wrong section, a sentence id out of range, or a quote that is not exact text from
+  that paragraph. New error code `invalid_citation` (502); the answer is never saved.
+- Part 1 errors: `CoreBackend` translates exceptions from Part 1's module (unknown paper → 404,
+  unreadable data → 502, rate limit → 429, bad key → 503, timeout → 504) instead of a generic 500.
+- Smaller items: internal errors are no longer marked retryable; each saved turn records which
+  backend answered it; an invalid `ANSWER_TIMEOUT_SECONDS` gives a clear message; removed unused
+  `list_ids`; documented the single-worker limitation.
+- Wrote the proposed Part 1 contract (function names, errors, LLM client timeout) in
+  `docs/part2-application.md` for Akhil to confirm in `docs/interfaces.md`.
+
+Experiments and results:
+- 39 pytest tests pass (18 new), including 6 invented-citation cases and 6 Part 1 error cases.
+- Reproduced both main review findings before fixing them: an invented quote returned 200 and a
+  `KeyError` from Part 1 returned 500.
+
+Obstacles:
+- A timed-out request cannot be cancelled inside the API; Part 1's LLM client needs its own
+  shorter HTTP timeout (agreed item for `docs/interfaces.md`).
+
+Links: PR #6
+
+Next:
+- Web interface on the mock backend.
