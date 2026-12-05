@@ -42,8 +42,12 @@ class AnswerBackend(Protocol):
     def answer(self, question: str, doc_id: str, history: list[Turn]) -> AnswerRecord: ...
 
 
-def validate_record(raw: Any, doc_id: str) -> AnswerRecord:
-    """Turn backend output into an AnswerRecord, or raise MalformedOutput."""
+def validate_record(raw: Any, doc_id: str, paper: Paper | None = None) -> AnswerRecord:
+    """Turn backend output into an AnswerRecord, or raise MalformedOutput / InvalidCitation.
+
+    When `paper` is given, every evidence item is also checked against the paper's
+    text, so an answer citing a made-up quote or paragraph is never shown (N4).
+    """
     try:
         record = raw if isinstance(raw, AnswerRecord) else AnswerRecord.model_validate(raw)
     except ValidationError as exc:
@@ -51,7 +55,41 @@ def validate_record(raw: Any, doc_id: str) -> AnswerRecord:
     if record.doc_id != doc_id:
         # An answer about a different paper must never be shown in this session.
         raise errors.MalformedOutput("The answer service returned an answer for a different paper.")
+    if paper is not None:
+        check_citations(record, paper)
     return record
+
+
+def _normalize(text: str) -> str:
+    return " ".join(text.split())
+
+
+def check_citations(record: AnswerRecord, paper: Paper) -> None:
+    """Raise InvalidCitation unless every evidence item exists in the paper.
+
+    An evidence item is valid only if its paragraph exists in the paper, its section
+    label matches that paragraph's section, every sentence id is in range, and the
+    quote is exact text from that paragraph (whitespace differences are ignored).
+    """
+    paragraphs = {
+        para.paragraph_id: (section.name, para.sentences)
+        for section in paper.sections
+        for para in section.paragraphs
+    }
+    for item in record.evidence:
+        where = f"paragraph '{item.paragraph_id}'"
+        if item.paragraph_id not in paragraphs:
+            raise errors.InvalidCitation(f"The answer cited {where}, which is not in this paper.")
+        section_name, sentences = paragraphs[item.paragraph_id]
+        if item.section != section_name:
+            raise errors.InvalidCitation(
+                f"The answer cited {where} under section '{item.section}', "
+                f"but it belongs to '{section_name}'."
+            )
+        if any(i < 0 or i >= len(sentences) for i in item.sentence_ids):
+            raise errors.InvalidCitation(f"The answer cited a sentence that does not exist in {where}.")
+        if _normalize(item.quote) not in _normalize(" ".join(sentences)):
+            raise errors.InvalidCitation(f"The answer quoted text that is not in {where}.")
 
 
 def _tokens(text: str) -> set[str]:
@@ -143,7 +181,10 @@ class CoreBackend:
 
     name = "core"
 
-    def __init__(self, module_name: str = "paperpilot_core"):
+    def __init__(self, module_name: str = "paperpilot_core", module: Any = None):
+        if module is not None:  # tests pass a fake module directly
+            self._core = module
+            return
         try:
             self._core = importlib.import_module(module_name)
         except ImportError as exc:
@@ -152,17 +193,54 @@ class CoreBackend:
             ) from exc
 
     def list_papers(self) -> list[PaperSummary]:
-        return [PaperSummary.model_validate(p) for p in self._core.list_papers()]
+        raw = self._call(self._core.list_papers)
+        return self._parse(lambda: [PaperSummary.model_validate(p) for p in raw])
 
     def get_paper(self, doc_id: str) -> Paper:
-        paper = self._core.get_paper(doc_id)
+        paper = self._call(self._core.get_paper, doc_id, doc_id=doc_id)
         if paper is None:
             raise errors.NotFound(f"No paper with id '{doc_id}'.")
-        return Paper.model_validate(paper)
+        return self._parse(lambda: Paper.model_validate(paper))
 
     def answer(self, question: str, doc_id: str, history: list[Turn]) -> AnswerRecord:
         plain_history = [{"question": t.question, "answer": t.answer.model_dump()} for t in history]
-        return validate_record(self._core.answer(question, doc_id, plain_history), doc_id)
+        raw = self._call(self._core.answer, question, doc_id, plain_history, doc_id=doc_id)
+        return validate_record(raw, doc_id)
+
+    @staticmethod
+    def _parse(build):
+        try:
+            return build()
+        except ValidationError as exc:
+            raise errors.MalformedOutput("Part 1 returned paper data we could not read.") from exc
+
+    @staticmethod
+    def _call(fn, *args, doc_id: str | None = None):
+        """Call Part 1 and translate its exceptions into errors the API can explain.
+
+        Part 1 may raise paperpilot.app.errors types directly. Other exceptions are
+        mapped by type, or by class name for LLM SDK errors, so Part 1 does not have to
+        import Part 2's classes. Anything unknown stays a 500 internal_error.
+        """
+        try:
+            return fn(*args)
+        except errors.AppError:
+            raise
+        except LookupError as exc:  # KeyError, IndexError
+            raise errors.NotFound(f"No paper with id '{doc_id}'." if doc_id else "Not found.") from exc
+        except ValidationError as exc:
+            raise errors.MalformedOutput() from exc
+        except TimeoutError as exc:
+            raise errors.BackendTimeout() from exc
+        except Exception as exc:
+            name = type(exc).__name__.lower()
+            if "ratelimit" in name:
+                raise errors.RateLimited() from exc
+            if any(k in name for k in ("authentication", "permissiondenied", "unauthorized")):
+                raise errors.AuthError() from exc
+            if "timeout" in name:
+                raise errors.BackendTimeout() from exc
+            raise
 
 
 def make_backend(name: str, mock_fail: str = "") -> AnswerBackend:

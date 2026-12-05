@@ -75,7 +75,8 @@ def create_app(settings: Settings | None = None, backend: AnswerBackend | None =
     @app.exception_handler(Exception)
     async def _unexpected(_: Request, exc: Exception) -> JSONResponse:
         log.exception("Unhandled error", exc_info=exc)
-        return _error(500, "internal_error", "Something went wrong on our side.", True)
+        # Same as errors.AppError's defaults: an unknown failure is not assumed to be retryable.
+        return _error(500, "internal_error", "Something went wrong on our side.", False)
 
     # ---------- API ----------
 
@@ -109,16 +110,23 @@ def create_app(settings: Settings | None = None, backend: AnswerBackend | None =
     async def ask(session_id: str, body: AskRequest) -> AnswerRecord:
         session = store.get(session_id)
         backend = get_backend()
+        paper = await run_in_threadpool(backend.get_paper, session.doc_id)
+        # Known limitation: two questions sent at the same moment in one session both see
+        # the history as it was before either answer. No turn is lost (add_turn re-reads
+        # the file under a lock); the interface sends one question at a time.
         try:
             raw = await asyncio.wait_for(
                 run_in_threadpool(backend.answer, body.question, session.doc_id, session.turns),
                 timeout=settings.answer_timeout_seconds,
             )
         except asyncio.TimeoutError:
+            # The worker thread cannot be cancelled, so Part 1's LLM client must use its own
+            # HTTP timeout shorter than ANSWER_TIMEOUT_SECONDS (see docs/part2-application.md).
             raise errors.BackendTimeout() from None
-        # Validate before saving: a malformed or partial record is never stored or shown.
-        record = validate_record(raw, session.doc_id)
-        store.add_turn(session_id, body.question, record)
+        # Validate before saving: a malformed record, or one citing text that is not in
+        # the paper, is never stored or shown (N4).
+        record = validate_record(raw, session.doc_id, paper)
+        store.add_turn(session_id, body.question, record, backend.name)
         return record
 
     # ---------- web interface ----------

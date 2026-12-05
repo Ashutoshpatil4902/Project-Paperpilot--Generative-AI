@@ -72,6 +72,9 @@ class Turn(BaseModel):
     question: str
     asked_at: datetime
     answer: AnswerRecord
+    # Which answer module produced this turn ("mock" or "core"), so a replayed
+    # session shows where each answer came from even if the backend changed (N3).
+    backend: str = "unknown"
 
 
 class Session(BaseModel):

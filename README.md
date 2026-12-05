@@ -67,7 +67,7 @@ To demonstrate failure handling, set `MOCK_FAIL` to `timeout`, `rate_limit`, `au
 | POST | `/api/sessions/{session_id}/questions` | Ask `{"question": ...}`; returns an answer record |
 
 Every error has the shape `{"error": {"code", "message", "retryable"}}`:
-`invalid_request` (400), `not_found` (404), `rate_limited` (429), `malformed_output` (502),
+`invalid_request` (400), `not_found` (404), `rate_limited` (429), `malformed_output` and `invalid_citation` (502),
 `auth_failed` / `backend_unavailable` (503), `llm_timeout` (504).
 
 ## Running the tests

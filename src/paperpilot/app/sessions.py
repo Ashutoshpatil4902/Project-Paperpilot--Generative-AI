@@ -45,17 +45,23 @@ class SessionStore:
             raise errors.NotFound(f"No session with id '{session_id}'.")
         return Session.model_validate_json(path.read_text(encoding="utf-8"))
 
-    def add_turn(self, session_id: str, question: str, answer: AnswerRecord) -> Session:
+    def add_turn(
+        self, session_id: str, question: str, answer: AnswerRecord, backend: str = "unknown"
+    ) -> Session:
+        # The lock serialises writes within one server process. Run the app with a single
+        # worker: separate worker processes do not share this lock.
         with self._lock:
             session = self.get(session_id)
             session.turns.append(
-                Turn(question=question, asked_at=datetime.now(timezone.utc), answer=answer)
+                Turn(
+                    question=question,
+                    asked_at=datetime.now(timezone.utc),
+                    answer=answer,
+                    backend=backend,
+                )
             )
             self._write(session)
         return session
-
-    def list_ids(self) -> list[str]:
-        return sorted(p.stem for p in self.directory.glob("*.json"))
 
     def _write(self, session: Session) -> None:
         path = self._path(session.session_id)

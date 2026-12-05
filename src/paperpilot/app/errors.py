@@ -53,6 +53,13 @@ class MalformedOutput(AppError):
     message = "The answer service returned an answer we could not read, so it was not shown."
 
 
+class InvalidCitation(AppError):
+    code = "invalid_citation"
+    status_code = 502
+    retryable = True
+    message = "The answer cited text that is not in this paper, so it was not shown."
+
+
 class EmptyRetrieval(AppError):
     code = "empty_retrieval"
     status_code = 422
