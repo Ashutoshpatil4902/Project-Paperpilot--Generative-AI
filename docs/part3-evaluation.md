@@ -45,6 +45,24 @@ Sentence-level evidence metrics (using `highlighted_evidence`) follow once Part 
 - `answer_type` ∈ `extractive | abstractive | yes_no | unanswerable` (QASPER labels).
 - Optional but wanted for the cost/latency comparison: `latency_ms`, `tokens_in`, `tokens_out`, `model`, `prompt_version`.
 
+Review of Part 2's proposed contract (`docs/part2-application.md`, "Proposed contract with Part 1")
+and the app's `AnswerRecord` (`src/paperpilot/app/schemas.py`), 2026-12-09. Open points for the sync:
+
+1. **Yes/no answers.** Yes/no accuracy compares the normalised answer with the gold "yes"/"no"
+   exactly, so "Yes, they used BERT." scores as wrong. Proposal: when `answer_type` is `yes_no`,
+   `answer` is exactly `Yes` or `No`; any explanation goes in a separate optional field.
+2. **Cost and latency fields.** `AnswerRecord` has no `latency_ms`, `tokens_in`, `tokens_out`,
+   `model` or `prompt_version`. The week 4 baseline comparison needs them. Proposal: add them as
+   optional fields, filled by Part 1's generator.
+3. **Question ID.** `answer(question, doc_id, history)` has no question ID, and the app assigns
+   `user-…` IDs. Proposal: the evaluation harness sets the QASPER `question_id` on each record
+   itself; no change to Part 1's signature needed.
+4. **Sentence-level evidence.** The guide asks for evidence scores at sentence level, but QASPER
+   gold evidence is paragraph text and Part 1 has no sentence IDs yet. `sentence_ids` are
+   indices within the paragraph, so they are only comparable if Part 1 and Part 3 use the same
+   sentence splitter. Proposal: Part 1 exposes its splitter; Part 3 splits gold paragraphs with it.
+   Until then, evidence is scored at paragraph level only.
+
 ## Deliverables by week
 
 | Week | Deliverable | Status |

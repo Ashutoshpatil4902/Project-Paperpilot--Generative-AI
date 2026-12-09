@@ -206,3 +206,40 @@ Links: PR #6
 
 Next:
 - Web interface on the mock backend.
+
+## Week 3 - 2026-12-09 - Krishna (Part 3)
+
+Completed:
+- Reviewed and approved PR #7 (Part 2 web interface): ran the full suite and the guide's Part 2
+  "done when" check against the mock backend. Raised three non-blocking points: the Retry button
+  can remove the wrong message (`frontend/app.js:120`), broken-key recovery needs a server restart
+  and starts a new session (J3/J5 of the proposal, for week 7), and the `innerHTML` test could also
+  cover `outerHTML`, `insertAdjacentHTML` and `document.write`.
+- Merged the PR #2 branch (which now includes main) into `part3/heldout-split-and-metrics`;
+  PROGRESS.md conflict resolved by keeping every entry unchanged, in date order.
+- Reviewed Part 2's proposed Part 1 contract and the app's `AnswerRecord` against what evaluation
+  needs; four open points recorded in `docs/part3-evaluation.md` for `docs/interfaces.md`:
+  yes/no answers must be exactly "Yes"/"No", optional latency/token/model fields, the harness sets
+  the QASPER `question_id`, and one shared sentence splitter for sentence-level evidence.
+
+Experiments and results:
+- PR #7: 42 tests pass. In one mock session, 5 questions with 2 follow-ups gave supported,
+  supported, inferred, inferred and not_in_paper; every answered question had 2 evidence quotes
+  and all 5 turns were saved. `MOCK_FAIL=auth` returned HTTP 503 with a clear message and the
+  server stayed up.
+- This branch after the merge: 75 tests pass (36 evaluation + 39 app).
+
+Obstacles:
+- PR #2's approval was dismissed when main was merged into its branch, so it needs a new approval
+  before it can be merged.
+- The mock backend matches words only: the proposal's follow-up "Which of them performed best?"
+  returns not_in_paper, so demos must use questions the mock can match.
+- `docs/interfaces.md` is not written yet (week 1 checklist item 6, Akhil); the week 4 baselines
+  depend on it and on Part 1's generator.
+
+Links: PR #2, PR #7, branch `part3/heldout-split-and-metrics`
+
+Next:
+- Agree the four contract points with Akhil and Ashutosh at the sync.
+- Whole-paper and BM25 baseline runs on the development split once Part 1's generator is ready
+  (week 4 deliverable).
