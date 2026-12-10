@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PaperPilot</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">PaperPilot <span class="tag">evidence-aware paper explorer</span></div>
+    <div id="backend-pill" class="pill" title="Which answer module the server is using"></div>
+  </header>
+
+  <main class="layout">
+    <!-- Left: paper selector + section navigator -->
+    <aside class="panel left">
+      <label for="paper-select" class="label">Paper</label>
+      <select id="paper-select" aria-label="Select a paper"></select>
+      <p id="paper-abstract" class="abstract"></p>
+      <div class="label">Sections</div>
+      <nav id="section-nav" class="section-nav" aria-label="Sections"></nav>
+      <button id="new-session" class="ghost">Start new session</button>
+    </aside>
+
+    <!-- Centre: chat -->
+    <section class="panel chat">
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="empty">Select a paper and ask a question, for example<br>
+          <em>“What baseline models were used?”</em></div>
+      </div>
+      <form id="ask-form" class="ask">
+        <input id="question" autocomplete="off" maxlength="2000"
+               placeholder="Ask about this paper…" aria-label="Question">
+        <button id="ask-btn" type="submit">Ask</button>
+      </form>
+    </section>
+
+    <!-- Right: evidence + section text -->
+    <aside class="panel right">
+      <div class="label">Evidence</div>
+      <div id="evidence" class="evidence"><p class="muted">Evidence for the selected answer appears here.</p></div>
+      <div class="label" id="reader-title">Section text</div>
+      <div id="reader" class="reader"><p class="muted">Choose a section or an evidence quote.</p></div>
+    </aside>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

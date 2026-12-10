@@ -207,6 +207,35 @@ Links: PR #6
 Next:
 - Web interface on the mock backend.
 
+## Week 3 - 2026-12-09 - Ashutosh (Part 2)
+
+Completed:
+- Web interface in `frontend/` (plain HTML/CSS/JS, served by the backend at `/`): paper selector
+  with abstract, chat panel with Supported / Inferred / Not in paper badges, evidence panel showing
+  each quote with section, paragraph and sentence ids, section navigator, and section text with
+  the cited sentences highlighted.
+- Clarification flow: when the paper does not answer, suggested questions appear as buttons.
+- Error display: the server's plain message, with a Retry button only for retryable errors; a
+  failed request never shows a partial answer.
+- Security: all server text is inserted with `textContent`, never `innerHTML`.
+- Completes the week 2 Part 2 deliverable from the team guide (API and interface on mock answers).
+
+Experiments and results:
+- 42 pytest tests pass (3 new: index page served, static files served, no `innerHTML`).
+- Browser check with Playwright: a supported answer showed its badge and 2 highlighted sentences;
+  an unanswerable question showed "Not in paper" with 3 clarification buttons; with
+  `MOCK_FAIL=rate_limit` the page showed the rate-limit message with a Retry button and no answer.
+  No JavaScript errors.
+
+Obstacles:
+- Still on the mock backend: `docs/interfaces.md` and Part 1's `answer()` are not ready yet.
+
+Links: PR #6 (merged), branch `part2/web-interface`
+
+Next:
+- Connect to Part 1's module once `docs/interfaces.md` is agreed (week 5 deliverable).
+- Paper upload (in the spec; agreed as mandatory in the proposal).
+
 ## Week 3 - 2026-12-09 - Krishna (Part 3)
 
 Completed:
