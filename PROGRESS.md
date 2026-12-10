@@ -96,3 +96,94 @@ Next:
 - Implement the initial retrieval baseline and automated tests.
 
 **Week 2 Summary:** Initial environment setup and dataset loading completed as of 1 December. Further AI Core development is ongoing.
+
+## Week 2 - 2026-12-02 - Ashutosh (Part 2)
+
+Completed:
+- FastAPI backend in `src/paperpilot/app/`: endpoints to list papers, get a paper, list sections,
+  start a session, get a session and ask a question within a session.
+- Session store: one JSON file per session, written atomically, so sessions survive a restart and
+  can be replayed (N3).
+- Answer-backend boundary: a mock backend returns records in the shared answer format from two
+  made-up papers (no QASPER text committed); `ANSWER_BACKEND=core` will call Part 1's module.
+- Failure handling: timeout, rate limit, invalid API key, malformed output, unknown paper/session
+  and bad input each return a clear error code, message and `retryable` flag. Failed questions are
+  never saved; answers marked supported/inferred without evidence are rejected (N4).
+- README: run instructions, API table and error codes. Part 2 plan: week 9 metrics labelled as an
+  extension (not required by the spec).
+
+Experiments and results:
+- 21 pytest tests in `tests/app/` pass, including the guide's "done when" checks: five questions
+  in one session with follow-ups, and recovery after a broken API key.
+- Manual run: started the server and asked a question end to end on the mock paper.
+
+Obstacles:
+- `docs/interfaces.md` (shared answer format) is not agreed yet, so the API follows the example in
+  team guide section 5 and adds an optional `clarifications` list. To confirm with Akhil.
+- Part 1's function names are not fixed yet; `CoreBackend` uses assumed names.
+
+Correction to my week 1 entry: the link `PR part2/repo-setup` should read PR #1 (the branch was
+deleted after merging).
+
+Links: PR #1 (merged), branch `part2/backend-api`
+
+Next:
+- Web interface (paper selector, chat, evidence panel, section navigator) on the mock backend.
+- Agree `docs/interfaces.md` with Akhil and Krishna.
+
+## Week 2 (update) - 2026-12-05 - Ashutosh (Part 2)
+
+Completed (fixes from Krishna's review of PR #6):
+- Citation check (N4): the API now rejects any answer whose evidence cites a paragraph that is not
+  in the paper, a wrong section, a sentence id out of range, or a quote that is not exact text from
+  that paragraph. New error code `invalid_citation` (502); the answer is never saved.
+- Part 1 errors: `CoreBackend` translates exceptions from Part 1's module (unknown paper → 404,
+  unreadable data → 502, rate limit → 429, bad key → 503, timeout → 504) instead of a generic 500.
+- Smaller items: internal errors are no longer marked retryable; each saved turn records which
+  backend answered it; an invalid `ANSWER_TIMEOUT_SECONDS` gives a clear message; removed unused
+  `list_ids`; documented the single-worker limitation.
+- Wrote the proposed Part 1 contract (function names, errors, LLM client timeout) in
+  `docs/part2-application.md` for Akhil to confirm in `docs/interfaces.md`.
+
+Experiments and results:
+- 39 pytest tests pass (18 new), including 6 invented-citation cases and 6 Part 1 error cases.
+- Reproduced both main review findings before fixing them: an invented quote returned 200 and a
+  `KeyError` from Part 1 returned 500.
+
+Obstacles:
+- A timed-out request cannot be cancelled inside the API; Part 1's LLM client needs its own
+  shorter HTTP timeout (agreed item for `docs/interfaces.md`).
+
+Links: PR #6
+
+Next:
+- Web interface on the mock backend.
+
+## Week 3 - 2026-12-09 - Ashutosh (Part 2)
+
+Completed:
+- Web interface in `frontend/` (plain HTML/CSS/JS, served by the backend at `/`): paper selector
+  with abstract, chat panel with Supported / Inferred / Not in paper badges, evidence panel showing
+  each quote with section, paragraph and sentence ids, section navigator, and section text with
+  the cited sentences highlighted.
+- Clarification flow: when the paper does not answer, suggested questions appear as buttons.
+- Error display: the server's plain message, with a Retry button only for retryable errors; a
+  failed request never shows a partial answer.
+- Security: all server text is inserted with `textContent`, never `innerHTML`.
+- Completes the week 2 Part 2 deliverable from the team guide (API and interface on mock answers).
+
+Experiments and results:
+- 42 pytest tests pass (3 new: index page served, static files served, no `innerHTML`).
+- Browser check with Playwright: a supported answer showed its badge and 2 highlighted sentences;
+  an unanswerable question showed "Not in paper" with 3 clarification buttons; with
+  `MOCK_FAIL=rate_limit` the page showed the rate-limit message with a Retry button and no answer.
+  No JavaScript errors.
+
+Obstacles:
+- Still on the mock backend: `docs/interfaces.md` and Part 1's `answer()` are not ready yet.
+
+Links: PR #6 (merged), branch `part2/web-interface`
+
+Next:
+- Connect to Part 1's module once `docs/interfaces.md` is agreed (week 5 deliverable).
+- Paper upload (in the spec; agreed as mandatory in the proposal).
