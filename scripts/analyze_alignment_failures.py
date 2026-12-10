@@ -13,7 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 
-RESULTS_FILE = Path("data/evidence_alignment_results.csv")
+RESULTS_FILE = Path("data/evidence_alignment_results_v3.csv")
 
 
 def main():

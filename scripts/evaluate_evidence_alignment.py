@@ -21,9 +21,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
-from datasets import load_dataset
-
-from paperpilot.core.dataset import extract_passages
+from paperpilot.core.dataset import extract_passages, load_qasper
 
 
 SAMPLE_SIZE = 100
@@ -85,11 +83,7 @@ def main():
     print("PAPERPILOT — EVIDENCE ALIGNMENT V3")
     print("=" * 65)
 
-    dataset = load_dataset(
-        "allenai/qasper",
-        revision="refs/convert/parquet",
-        split=f"train[:{SAMPLE_SIZE}]",
-    )
+    dataset = load_qasper(f"train[:{SAMPLE_SIZE}]")
 
     results = []
     summary = Counter()

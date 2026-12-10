@@ -80,6 +80,14 @@ Next:
 - Main fields: `id`, `title`, `abstract`, `full_text`, `qas`, `figures_and_tables`.
 - The test split is reserved for held-out evaluation.
 
+### Evidence Alignment Results
+- Passage extraction (`core/dataset.py`): stable IDs of the form `paper:s<section>:p<paragraph>`;
+  56/56 passages validated against the source text on the first training paper.
+- Batch alignment (`scripts/evaluate_evidence_alignment.py`) on 100 training papers: 857/857
+  evidence annotations matched (741 paragraphs, 73 figure/table captions, 43 section headings),
+  0 unmatched, 0 processing errors.
+- These numbers measure where QASPER's evidence sits in the paper, not retrieval or answer quality.
+
 ### Challenges and Resolutions
 - **Issue:** The converted Parquet dataset did not recognize the `qasper` configuration.
 - **Resolution:** Removed the explicit configuration and successfully loaded the dataset using `revision="refs/convert/parquet"`.
@@ -87,7 +95,7 @@ Next:
 ### GitHub References
 - Branch: `feature/ai-core`
 - Script: `scripts/inspect_qasper.py`
-- Commit/PR: Pending.
+- PR #5 (`feature/ai-core`)
 
 ### Next Steps
 - Inspect full-text sections and evidence annotations.

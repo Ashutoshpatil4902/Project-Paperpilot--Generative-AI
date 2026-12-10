@@ -12,6 +12,25 @@ and paragraph positions within the source document.
 from dataclasses import asdict, dataclass
 from typing import Any
 
+QASPER_NAME = "allenai/qasper"
+# datasets>=4 no longer runs QASPER's loading script, so read the Parquet copy
+# that Hugging Face converts automatically.
+QASPER_REVISION = "refs/convert/parquet"
+
+
+def load_qasper(split: str | None = None):
+    """Load QASPER from the pinned Parquet revision.
+
+    The single QASPER loader for the project: Part 1 scripts and Part 3
+    evaluation should call this instead of `datasets.load_dataset` directly.
+    `split` accepts Hugging Face slicing such as "train[:100]"; None loads all
+    splits as a DatasetDict.
+    """
+
+    from datasets import load_dataset  # imported here so offline tests need no download
+
+    return load_dataset(QASPER_NAME, revision=QASPER_REVISION, split=split)
+
 
 @dataclass(frozen=True)
 class Passage:

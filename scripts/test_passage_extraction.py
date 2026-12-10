@@ -7,11 +7,10 @@ Run from the repository root:
 PYTHONPATH=src python scripts/test_passage_extraction.py
 """
 
-from datasets import load_dataset
-
 from paperpilot.core.dataset import (
     extract_passages,
     find_passage,
+    load_qasper,
     validate_passage,
 )
 
@@ -21,11 +20,7 @@ def main():
     print("PAPERPILOT — PASSAGE EXTRACTION TEST")
     print("=" * 60)
 
-    dataset = load_dataset(
-        "allenai/qasper",
-        revision="refs/convert/parquet",
-        split="train[:1]",
-    )
+    dataset = load_qasper("train[:1]")
 
     paper = dataset[0]
 

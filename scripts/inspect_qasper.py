@@ -1,13 +1,10 @@
 
-from datasets import load_dataset
+from paperpilot.core.dataset import load_qasper
 
 def main():
     print("Loading QASPER dataset...")
 
-    dataset = load_dataset(
-        "allenai/qasper",
-        revision="refs/convert/parquet"
-    )
+    dataset = load_qasper()
 
     print("\nAvailable dataset splits:")
     print(dataset)
