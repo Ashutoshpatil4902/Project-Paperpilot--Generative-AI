@@ -12,3 +12,4 @@ httpx>=0.27
 
 # Part 3 (evaluation)
 datasets>=2.18
+tiktoken>=0.7
