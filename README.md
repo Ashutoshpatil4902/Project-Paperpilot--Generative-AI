@@ -4,7 +4,7 @@ PaperPilot answers questions about a research paper and shows the exact sentence
 relies on. Every answer is marked **Supported**, **Inferred** or **Not in paper**. When the paper
 does not answer a question, PaperPilot says so and asks a clarifying question instead of guessing.
 
-> Status: week 2 — backend API running with mock answers (Part 2). See [PROGRESS.md](PROGRESS.md).
+> Status: week 3 — backend API and web interface running with mock answers (Part 2). See [PROGRESS.md](PROGRESS.md).
 
 ## Team
 
@@ -47,13 +47,14 @@ pip install -e .                   # makes `paperpilot` importable
 cp .env.example .env               # fill in keys; .env is never committed
 ```
 
-## Running the backend API (Part 2)
+## Running the app (Part 2)
 
 ```bash
 uvicorn paperpilot.app.main:app --app-dir src --reload
 ```
 
-API documentation: <http://127.0.0.1:8000/docs>. Until Part 1's module is merged, the API runs with
+Open <http://127.0.0.1:8000> for the web interface; API documentation is at
+<http://127.0.0.1:8000/docs>. Until Part 1's module is merged, the API runs with
 `ANSWER_BACKEND=mock`, which serves two small made-up papers in the shared answer format.
 To demonstrate failure handling, set `MOCK_FAIL` to `timeout`, `rate_limit`, `auth` or `malformed`.
 
