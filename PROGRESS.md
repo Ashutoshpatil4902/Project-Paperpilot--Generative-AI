@@ -29,6 +29,122 @@ Next:
 - Agree the answer format (`docs/interfaces.md`) with Akhil and Krishna.
 - Start the FastAPI backend with mock answers in the shared format.
 
+## Week 1 - 2026-11-29 - Krishna (Part 3)
+
+Completed:
+- Week 1 checklist item 3: compiled the draft `docs/proposal.md` (problem statement, users,
+  requirements, architecture diagram, dataset licence review, baseline, evaluation plan, five user
+  journeys with success criteria, milestones, risks, roles) and committed the team guide as
+  `docs/team_guide_v1.0.pdf`.
+- Covered the gaps Ashutosh raised in his week 1 entry: architecture diagram (proposal §5) and
+  dataset access/licence review (proposal §4).
+- Compared the team guide with the course specification: `docs/requirements_gap.md` lists 10 product,
+  8 evaluation and 3 repository items that are missing or unassigned (including paper upload).
+- Week 1 checklist item 4 (with Akhil): `src/paperpilot/evaluation/qasper_splits.py` +
+  `scripts/check_qasper_splits.py` report which QASPER splits have public answer/evidence labels;
+  4 offline tests in `tests/evaluation/test_qasper_splits.py`.
+
+Experiments and results:
+- Ran `scripts/check_qasper_splits.py` (output in `results/qasper_splits.json`):
+
+| Split | Papers | Questions | Answers | With evidence | Extractive | Abstractive | Yes/No | Unanswerable |
+|---|---|---|---|---|---|---|---|---|
+| train | 888 | 2593 | 2675 | 2308 | 1363 | 622 | 409 | 281 |
+| validation | 281 | 1005 | 1764 | 1552 | 962 | 431 | 208 | 163 |
+| test | 416 | 1451 | 3554 | 3110 | 1817 | 878 | 493 | 366 |
+
+- Result: **all three splits have public answer and evidence labels**, so the test split can be the
+  held-out set (no fallback to validation needed). Train/validation counts match the dataset card;
+  total questions = 5,049, matching the paper.
+- Licence: CC BY 4.0; paper text keeps its own copyright, so the dataset stays out of the repo.
+
+Obstacles (dataset):
+- `datasets` 4.x no longer runs QASPER's loading script (`qasper.py`): "Dataset scripts are no
+  longer supported".
+
+Fixes (dataset):
+- Load the auto-converted Parquet copy (`revision="refs/convert/parquet"`); the module handles both
+  columnar and row-wise layouts of the `qas` field. Tests: 6 passing.
+
+Obstacles:
+- Scope differences between the guide and the specification (upload, workspace, comparison,
+  dashboard, tagged releases) need a team decision.
+
+Links: PR `part3/week1-proposal`
+
+Next:
+- Fix the held-out split (`eval/heldout_split.json`, seeded) and commit the metrics code.
+- Review the answer-format contract (`docs/interfaces.md`) with Akhil and Ashutosh.
+
+## Week 2 - 2026-12-01 - Krishna (Part 3)
+
+Completed:
+- PR #2 review round 1 (Ashutosh): split the work into 5 logical commits, linked issues #3 and #4,
+  added `pip install -e .` to the README setup; the split-check script now creates `results/` itself.
+- PR #2 review round 2: limited the proposal and gap list to the agreed scope (commit 329daa6).
+- Held-out split fixed in `eval/heldout_split.json` (commit a6978cf):
+  - heldout = all 1,451 questions of the QASPER test split (416 papers); majority answer types:
+    875 extractive, 267 abstractive, 210 yes/no, 99 unanswerable
+  - heldout_small = 150 of them, stratified by answer type, seed 2026 (90 / 28 / 22 / 10),
+    for expensive runs such as whole-paper prompting
+  - development = 1,169 train + validation papers
+  - each list carries a SHA-256; `python scripts/make_heldout_split.py --check` detects edits
+- Metrics: official QASPER evaluator vendored unchanged (Apache 2.0). Wrapper adds evidence
+  precision/recall, yes/no accuracy, unanswerable precision/recall, dropped unknown citations,
+  latency and token summaries. Adapter maps Part 1 passage IDs (`paperid:s3:p2`) to paragraph text.
+- Regression set fixed in `eval/regression_set.json`: 20 questions from the validation split
+  (6 extractive, 5 abstractive, 5 yes/no, 4 unanswerable), one per paper, text evidence only;
+  `--check` confirms none is in the held-out split.
+- Citation audit prepared: procedure in `docs/citation_audit.md` (seeded sample of 100 answers,
+  labelling rules, independent labelling, Cohen's kappa, resolving disagreements) and
+  `scripts/citation_audit.py` to create the label sheets and score them.
+- Paper-length count for the whole-paper baseline (`scripts/count_paper_tokens.py`).
+- `docs/part3-evaluation.md`: Part 3 plan and what evaluation needs from `docs/interfaces.md`.
+
+Decisions:
+- Scope (outcome of the week 1 open point, decided in the PR #2 review on 2026-12-01):
+  mandatory = F1-F6, N1-N4, paper upload and the guide's evaluation plan; everything else is
+  listed as optional extensions (proposal section 14), to be chosen together at a sync.
+- A question counts as gold-unanswerable only if all annotators marked it unanswerable.
+- A missing prediction scores 0 for evidence, the same rule as the official evaluator.
+- Regression questions come from validation, never from the held-out test split.
+
+Experiments and results:
+- 36 offline tests pass. The metrics wrapper reproduces the official Answer F1 and Evidence F1
+  exactly, including 50 randomised prediction sets.
+- Paper length, 1,169 development papers (tiktoken o200k_base estimate, + 500 tokens for the
+  prompt; output in `results/paper_lengths_development.json`):
+  - tokens per paper: mean 5,541, median 5,252, p90 8,349, p95 10,463, max 36,973
+  - papers exceeding the context limit: 8k = 165 (14.1%), 16k = 17 (1.5%), 32k = 2 (0.2%),
+    128k = 0
+  - Consequence: with a 128k-context model every paper fits, so the whole-paper baseline is
+    feasible; retrieval then has to earn its place through lower cost and latency and better
+    evidence, not through fitting the paper. With an 8k model, 14% of papers would be truncated.
+
+Obstacles:
+- `make_heldout_split.py` failed with `ModuleNotFoundError: No module named 'paperpilot'`
+  because the editable install was missing from the virtual environment.
+- While adding this entry, an editor paste replaced the formatting of earlier PROGRESS entries.
+
+Fixes:
+- Re-ran `pip install -e .` (already documented in the README setup).
+- Restored `PROGRESS.md` with `git restore` before committing; this entry is appended only.
+
+Coordination:
+- Reviewed Akhil's `feature/ai-core` branch: his passage IDs match the evaluation code. Raised
+  sentence IDs, conversion of uploaded papers, who runs the baselines, a results file-name
+  mismatch in the alignment scripts and the missing `pandas` dependency.
+
+Links: PR #2, issues #3 and #4, commits 329daa6, 6c384b4, 81bcc82, a6978cf, 0bb12f5 and the
+following commits on branch `part3/heldout-split-and-metrics`
+
+Next week:
+- Open the week 2 PR once PR #2 is merged.
+- Agree `docs/interfaces.md` with Akhil and Ashutosh at the sync; confirm the LLM and its
+  context size, which decides the whole-paper baseline row above.
+- Whole-paper and BM25 baseline runs on the development split once Part 1's generator is ready
+  (week 4 deliverable).
+
 ## Week 2 - 2026-12-02 - Ashutosh (Part 2)
 
 Completed:
@@ -119,3 +235,40 @@ Links: PR #6 (merged), branch `part2/web-interface`
 Next:
 - Connect to Part 1's module once `docs/interfaces.md` is agreed (week 5 deliverable).
 - Paper upload (in the spec; agreed as mandatory in the proposal).
+
+## Week 3 - 2026-12-09 - Krishna (Part 3)
+
+Completed:
+- Reviewed and approved PR #7 (Part 2 web interface): ran the full suite and the guide's Part 2
+  "done when" check against the mock backend. Raised three non-blocking points: the Retry button
+  can remove the wrong message (`frontend/app.js:120`), broken-key recovery needs a server restart
+  and starts a new session (J3/J5 of the proposal, for week 7), and the `innerHTML` test could also
+  cover `outerHTML`, `insertAdjacentHTML` and `document.write`.
+- Merged the PR #2 branch (which now includes main) into `part3/heldout-split-and-metrics`;
+  PROGRESS.md conflict resolved by keeping every entry unchanged, in date order.
+- Reviewed Part 2's proposed Part 1 contract and the app's `AnswerRecord` against what evaluation
+  needs; four open points recorded in `docs/part3-evaluation.md` for `docs/interfaces.md`:
+  yes/no answers must be exactly "Yes"/"No", optional latency/token/model fields, the harness sets
+  the QASPER `question_id`, and one shared sentence splitter for sentence-level evidence.
+
+Experiments and results:
+- PR #7: 42 tests pass. In one mock session, 5 questions with 2 follow-ups gave supported,
+  supported, inferred, inferred and not_in_paper; every answered question had 2 evidence quotes
+  and all 5 turns were saved. `MOCK_FAIL=auth` returned HTTP 503 with a clear message and the
+  server stayed up.
+- This branch after the merge: 75 tests pass (36 evaluation + 39 app).
+
+Obstacles:
+- PR #2's approval was dismissed when main was merged into its branch, so it needs a new approval
+  before it can be merged.
+- The mock backend matches words only: the proposal's follow-up "Which of them performed best?"
+  returns not_in_paper, so demos must use questions the mock can match.
+- `docs/interfaces.md` is not written yet (week 1 checklist item 6, Akhil); the week 4 baselines
+  depend on it and on Part 1's generator.
+
+Links: PR #2, PR #7, branch `part3/heldout-split-and-metrics`
+
+Next:
+- Agree the four contract points with Akhil and Ashutosh at the sync.
+- Whole-paper and BM25 baseline runs on the development split once Part 1's generator is ready
+  (week 4 deliverable).

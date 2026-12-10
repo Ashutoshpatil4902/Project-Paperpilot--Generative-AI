@@ -1,0 +1,50 @@
+{
+  "train": {
+    "papers": 888,
+    "questions": 2593,
+    "answers": 2675,
+    "questions_without_answers": 0,
+    "answers_with_label": 2675,
+    "answers_with_evidence": 2308,
+    "answers_with_highlighted_evidence": 2317,
+    "answer_types": {
+      "abstractive": 622,
+      "extractive": 1363,
+      "yes_no": 409,
+      "unanswerable": 281
+    },
+    "has_public_labels": true
+  },
+  "validation": {
+    "papers": 281,
+    "questions": 1005,
+    "answers": 1764,
+    "questions_without_answers": 0,
+    "answers_with_label": 1764,
+    "answers_with_evidence": 1552,
+    "answers_with_highlighted_evidence": 1555,
+    "answer_types": {
+      "extractive": 962,
+      "abstractive": 431,
+      "yes_no": 208,
+      "unanswerable": 163
+    },
+    "has_public_labels": true
+  },
+  "test": {
+    "papers": 416,
+    "questions": 1451,
+    "answers": 3554,
+    "questions_without_answers": 0,
+    "answers_with_label": 3554,
+    "answers_with_evidence": 3110,
+    "answers_with_highlighted_evidence": 3123,
+    "answer_types": {
+      "extractive": 1817,
+      "abstractive": 878,
+      "unanswerable": 366,
+      "yes_no": 493
+    },
+    "has_public_labels": true
+  }
+}

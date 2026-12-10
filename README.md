@@ -42,6 +42,7 @@ Requires Python 3.11 or newer.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+pip install -e .                   # makes `paperpilot` importable for scripts/
 pip install -e .                   # makes `paperpilot` importable
 cp .env.example .env               # fill in keys; .env is never committed
 ```

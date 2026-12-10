@@ -9,3 +9,7 @@ pytest>=8.0
 httpx>=0.27
 
 # Part 1 (retrieval, LLM client) and Part 3 (evaluation) add their dependencies below.
+
+# Part 3 (evaluation)
+datasets>=2.18
+tiktoken>=0.7
