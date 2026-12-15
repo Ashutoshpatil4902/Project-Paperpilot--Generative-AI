@@ -272,3 +272,35 @@ Limitations and next steps:
 - Adding headings and captions reduced validation questions with no relevant hit
   from 68 to 42, but paragraph-only MRR was higher (0.3678). Review missed
   training examples before comparing semantic retrieval. No held-out run.
+
+## Week 4 (update) - 2026-12-15 - Akhil Nair (Part 1: AI Core)
+
+Focus: Semantic retrieval on `part1/semantic-retrieval`, based on PR #12 (`311a377`).
+
+- Added a pinned Model2Vec encoder and scoped cosine ranking in
+  `src/paperpilot/core/retrieval/semantic.py`. Reused versioned evidence locators
+  and the question loop in `benchmark.py` for direct comparison with BM25.
+- Evaluated 2,240 training and 927 validation questions. Paragraph semantic
+  Recall@10 reached 58.50% against BM25's 55.02% on validation. MRR rose from
+  0.3678 to 0.3883, while Recall@1 fell from 13.07% to 12.82%.
+- Offline pytest including `tests/core/test_semantic.py` passed 168 tests.
+  Two checks awaiting PR #2 were skipped. No held-out evaluation was run.
+- Adding headings and captions lowered semantic MRR to 0.3338. Review these
+  ranking errors before changing defaults. See `docs/semantic.md` and
+  `results/semantic_development.json` for timings and limitations.
+
+## Week 4 (update) - 2026-12-15 - Akhil Nair (Part 1: AI Core)
+
+Focus: Hybrid retrieval on `part1/hybrid-retrieval`, based on PR #13 (`9dd1635`).
+
+- Combined BM25 and Model2Vec with equal-weight reciprocal rank fusion in
+  `src/paperpilot/core/retrieval/hybrid.py`. Kept document order for ties and
+  counted each versioned source once per ranking.
+- Reused the development benchmark for 2,240 training and 927 validation
+  questions. Paragraph validation Recall@10 reached 59.37% and MRR 0.4080,
+  compared with 58.50% and 0.3883 for Model2Vec. Mean top-10 search increased
+  from 0.053 to 0.263 ms because fusion processes both complete rankings.
+- Seven new checks in `tests/core/test_hybrid.py` passed. Offline pytest had
+  175 passes and two skips pending PR #2. No held-out data was used.
+- Review the trade-off between paragraph MRR and caption coverage before
+  integration. See `docs/hybrid.md` and `results/hybrid_development.json`.

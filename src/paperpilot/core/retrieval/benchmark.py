@@ -53,7 +53,7 @@ def timings(values):
     }
 
 
-def evaluate(rows, config=BM25Config(), *, source_types=TYPES):
+def evaluate(rows, config=BM25Config(), *, source_types=TYPES, index_factory=None):
     counts = Counter(questions=0, excluded=0, evaluated=0, evidence=0, unmatched=0,
                      ambiguous=0, no_hit=0)
     scores = defaultdict(list)
@@ -63,7 +63,8 @@ def evaluate(rows, config=BM25Config(), *, source_types=TYPES):
         doc = from_qasper(row)
         scope = Scope("development", doc.doc_id, doc.document_version, source_types)
         start = perf_counter_ns()
-        index = BM25(doc, scope=scope, config=config)
+        index = (BM25(doc, scope=scope, config=config) if index_factory is None
+                 else index_factory(doc, scope=scope))
         index_times.append(perf_counter_ns() - start)
 
         # Build target mapping independently of the tokenized index.
@@ -111,14 +112,39 @@ def evaluate(rows, config=BM25Config(), *, source_types=TYPES):
 
 
 def main():
+    import argparse
+    from functools import partial
+    from importlib.metadata import version
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    methods = parser.add_mutually_exclusive_group()
+    methods.add_argument("--semantic", action="store_true", help="Use cached Model2Vec weights")
+    methods.add_argument("--hybrid", action="store_true", help="Fuse BM25 and Model2Vec ranks")
+    args = parser.parse_args()
     config = BM25Config()
     report = {"python": platform.python_version(), "parameters": asdict(config)}
+    factory = None
+    if args.semantic or args.hybrid:
+        from .semantic import MODEL, REVISION, Semantic, load_encoder
+
+        encoder = load_encoder()
+        factory = partial(Semantic, encoder=encoder)
+        report["parameters"] = {
+            "model": MODEL, "revision": REVISION, "model2vec": version("model2vec"),
+            "numpy": version("numpy"), "scoring": "positive cosine",
+        }
+        if args.hybrid:
+            from .hybrid import Hybrid, RRF_K
+
+            factory = partial(Hybrid, encoder=encoder)
+            report["parameters"].update(scoring="RRF", rrf_k=RRF_K, bm25=asdict(config))
     for split in SPLITS:
         rows = load_qasper(split)
         report[split] = {
             "dataset_fingerprint": rows._fingerprint,
-            "all_sources": evaluate(rows, config),
-            "paragraphs_only": evaluate(rows, config, source_types=frozenset({"paragraph"})),
+            "all_sources": evaluate(rows, config, index_factory=factory),
+            "paragraphs_only": evaluate(rows, config, source_types=frozenset({"paragraph"}),
+                                        index_factory=factory),
         }
     print(json.dumps(report, indent=2))
 
