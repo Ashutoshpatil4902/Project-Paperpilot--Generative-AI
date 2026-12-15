@@ -304,3 +304,20 @@ Focus: Hybrid retrieval on `part1/hybrid-retrieval`, based on PR #13 (`9dd1635`)
   175 passes and two skips pending PR #2. No held-out data was used.
 - Review the trade-off between paragraph MRR and caption coverage before
   integration. See `docs/hybrid.md` and `results/hybrid_development.json`.
+
+## Week 4 (update) - 2026-12-15 - Akhil Nair (Part 1: AI Core)
+
+Focus: Evidence-grounded answers on `part1/answer-generation`, based on PR #14 (`eff1208`).
+
+- Added hybrid evidence selection, exact sentence citation checks, a second
+  support check and abstention in `core/generation.py`. Added a loopback model
+  provider and an injectable service in `core/provider.py` and `core/service.py`.
+- Ran 26 focused tests in `tests/core/test_generation.py`. Offline pytest had
+  201 passes and two skips. A temporary combination with PR #2 (`c2dd9ad`)
+  passed 239 tests after including the frontend assets in the test copy.
+- Ran `scripts/evaluate_generation.py` on all 1,005 validation questions with
+  a deterministic sentence selector. Answer F1 was 0.1329 and evidence F1
+  was 0.1894 with zero unknown citations. The selector cannot answer yes/no.
+  See `results/generation_sentence_baseline.json` and `docs/answer-generation.md`.
+- Next, evaluate the four answer types with a configured local model and
+  review factual support manually. The HTTP provider was tested with mocks only.
