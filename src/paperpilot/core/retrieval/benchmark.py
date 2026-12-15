@@ -117,19 +117,27 @@ def main():
     from importlib.metadata import version
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--semantic", action="store_true", help="Use cached Model2Vec weights")
+    methods = parser.add_mutually_exclusive_group()
+    methods.add_argument("--semantic", action="store_true", help="Use cached Model2Vec weights")
+    methods.add_argument("--hybrid", action="store_true", help="Fuse BM25 and Model2Vec ranks")
     args = parser.parse_args()
     config = BM25Config()
     report = {"python": platform.python_version(), "parameters": asdict(config)}
     factory = None
-    if args.semantic:
+    if args.semantic or args.hybrid:
         from .semantic import MODEL, REVISION, Semantic, load_encoder
 
-        factory = partial(Semantic, encoder=load_encoder())
+        encoder = load_encoder()
+        factory = partial(Semantic, encoder=encoder)
         report["parameters"] = {
             "model": MODEL, "revision": REVISION, "model2vec": version("model2vec"),
             "numpy": version("numpy"), "scoring": "positive cosine",
         }
+        if args.hybrid:
+            from .hybrid import Hybrid, RRF_K
+
+            factory = partial(Hybrid, encoder=encoder)
+            report["parameters"].update(scoring="RRF", rrf_k=RRF_K, bm25=asdict(config))
     for split in SPLITS:
         rows = load_qasper(split)
         report[split] = {
