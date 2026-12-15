@@ -86,7 +86,7 @@ def extract_passages(paper: dict[str, Any]) -> list[Passage]:
                 paper_id=paper_id,
                 passage_id=passage_id,
                 section_id=section_id,
-                section_name=str(section_name),
+                section_name="" if section_name is None else str(section_name),
                 section_index=section_index,
                 paragraph_index=paragraph_index,
                 text=text,
@@ -119,6 +119,10 @@ def validate_passage(
     if str(paper["id"]) != passage.paper_id:
         return False
 
+    for index in (passage.section_index, passage.paragraph_index):
+        if type(index) is not int or index < 0:
+            return False
+
     sections = paper["full_text"]["paragraphs"]
     names = paper["full_text"]["section_name"]
 
@@ -132,6 +136,9 @@ def validate_passage(
     except (IndexError, TypeError, KeyError):
         return False
 
+    if not isinstance(original_text, str) or not original_text.strip():
+        return False
+
     expected_section_id = (
         f"{passage.paper_id}:s{passage.section_index}"
     )
@@ -143,6 +150,6 @@ def validate_passage(
     return (
         passage.section_id == expected_section_id
         and passage.passage_id == expected_passage_id
-        and passage.section_name == original_section
+        and passage.section_name == ("" if original_section is None else str(original_section))
         and passage.text == original_text.strip()
     )
