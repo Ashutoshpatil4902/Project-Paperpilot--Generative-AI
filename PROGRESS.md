@@ -221,7 +221,6 @@ Next week:
 - Whole-paper and BM25 baseline runs on the development split once Part 1's generator is ready
   (week 4 deliverable).
 
-
 ## Week 2 - 2026-12-02 - Ashutosh (Part 2)
 
 Completed:
@@ -375,6 +374,31 @@ PR #2 (`48a3a4f`) and PR #9 (`a014c77`).
 
 Next: Agree on the splitter and source-version rules with Parts 2 and 3, then
 implement sentence-level source resolution.
+
+## Week 4 (update) - 2026-12-15 - Akhil Nair (Part 1: AI Core)
+
+Focus: Unified document and evidence model on `part1/document-evidence-model`,
+based on PR #10 (`cb7ee7f`).
+
+Completed:
+- Added `documents.py`, `segmentation.py` and `evidence.py` under `src/paperpilot/core/`
+  for QASPER and parsed uploads. Stable source IDs and versioned Unicode offsets
+  let the reader reconstruct quotes from raw text. Hardened index checks in `dataset.py`.
+- Added `tests/core/test_documents.py` and `tests/core/test_evidence.py` covering
+  repeated headings, empty paragraphs, stale versions and incorrect citations.
+
+Integration decision:
+- The API joins sentences with spaces. For adjacent sentences without whitespace,
+  the adapter emits separate evidence items to preserve the original quotation.
+
+Experiments and results:
+- Offline pytest: 113 passed, 2 skipped because the Part 3 modules are pending.
+- Temporary combined-source compatibility test with PR #2 (`48a3a4f`): 151 passed.
+  Both evaluation manifest checks passed. Synthetic inputs only.
+
+Limitations and next steps:
+- Review sentence boundaries on development papers. Agree with Part 2 on storing
+  versions and displaying heading and caption evidence before exposing those types.
 
 ## Week 4 - 2026-12-15 - Krishna (Part 3)
 
