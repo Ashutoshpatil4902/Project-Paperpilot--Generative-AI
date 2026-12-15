@@ -272,3 +272,19 @@ Limitations and next steps:
 - Adding headings and captions reduced validation questions with no relevant hit
   from 68 to 42, but paragraph-only MRR was higher (0.3678). Review missed
   training examples before comparing semantic retrieval. No held-out run.
+
+## Week 4 (update) - 2026-12-15 - Akhil Nair (Part 1: AI Core)
+
+Focus: Semantic retrieval on `part1/semantic-retrieval`, based on PR #12 (`311a377`).
+
+- Added a pinned Model2Vec encoder and scoped cosine ranking in
+  `src/paperpilot/core/retrieval/semantic.py`. Reused versioned evidence locators
+  and the question loop in `benchmark.py` for direct comparison with BM25.
+- Evaluated 2,240 training and 927 validation questions. Paragraph semantic
+  Recall@10 reached 58.50% against BM25's 55.02% on validation. MRR rose from
+  0.3678 to 0.3883, while Recall@1 fell from 13.07% to 12.82%.
+- Offline pytest including `tests/core/test_semantic.py` passed 168 tests.
+  Two checks awaiting PR #2 were skipped. No held-out evaluation was run.
+- Adding headings and captions lowered semantic MRR to 0.3338. Review these
+  ranking errors before changing defaults. See `docs/semantic.md` and
+  `results/semantic_development.json` for timings and limitations.
