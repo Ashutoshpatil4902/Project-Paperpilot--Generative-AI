@@ -91,6 +91,14 @@ def test_bad_caption_parent(parent):
     ("“Café?”\t🧪 e\u0301.  End", ["“Café?”", "🧪 e\u0301.", "End"]),
     ("试验。成功！", ["试验。", "成功！"]),
     ("One e.g. two. Same. Same.", ["One e.g. two.", "Same.", "Same."]),
+    ("Graphs etc. were used. Done.", ["Graphs etc. were used.", "Done."]),
+    ("Graphs etc. Results follow.", ["Graphs etc.", "Results follow."]),
+    ("Trial no. 3 succeeded. Next.", ["Trial no. 3 succeeded.", "Next."]),
+    ("No. We excluded it.", ["No.", "We excluded it."]),
+    ("They said no. Next.", ["They said no.", "Next."]),
+    ("See Figs. 1–2. Next.", ["See Figs. 1–2.", "Next."]),
+    ("See Figs.\r\nS3 and S4.", ["See Figs.\r\nS3 and S4."]),
+    ("The label reads Figs. Next.", ["The label reads Figs.", "Next."]),
     ("  \r\n", []), ("", []),
 ])
 def test_segmentation_preserves_code_points_and_boundaries(raw, expected):
@@ -98,3 +106,11 @@ def test_segmentation_preserves_code_points_and_boundaries(raw, expected):
     assert spans == split_sentences(raw, "p")
     assert [s.sentence_id for s in spans] == [f"p:t{i}" for i in range(len(expected))]
     assert [raw[s.char_start:s.char_end] for s in spans] == expected
+
+
+@pytest.mark.parametrize("abbr", ["approx.", "cf.", "resp.", "Tab.", "Eqs."])
+def test_scientific_abbreviations_keep_sentence_positions(abbr):
+    raw = f"See {abbr} 5 for details. Results follow."
+    first, second = split_sentences(raw, "p")
+    assert raw[first.char_start:first.char_end] == f"See {abbr} 5 for details."
+    assert second.sentence_id == "p:t1"
