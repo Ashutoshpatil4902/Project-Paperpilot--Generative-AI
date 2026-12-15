@@ -6,6 +6,7 @@ never as a refusal. An unavailable provider or a rejected key still stops the ru
 
 import argparse
 import json
+import random
 import sys
 from collections import Counter
 from datetime import datetime
@@ -45,7 +46,13 @@ class SentenceBaseline:
                     citations=[{"id": key, "quote": text}])
 
 
-def run(rows, model, encoder, predictions_file, failures_file):
+def sample_questions(rows, limit, seed):
+    """Reproducible random question IDs across all papers, independent of row order."""
+    ids = sorted(qid for row in rows for qid in row["qas"]["question_id"])
+    return set(random.Random(seed).sample(ids, min(limit, len(ids))))
+
+
+def run(rows, model, encoder, predictions_file, failures_file, wanted=None):
     """Return gold, predictions and failure counts. Each line is flushed at once."""
     gold, predictions, failures, seen = {}, [], Counter(), set()
 
@@ -54,17 +61,24 @@ def run(rows, model, encoder, predictions_file, failures_file):
         file.flush()
 
     for row in rows:
+        if wanted is not None and wanted.isdisjoint(row["qas"]["question_id"]):
+            continue
         doc = from_qasper(row)
         service = AnswerService([doc], workspace_id="development", encoder=encoder, model=model)
         backend = CoreBackend(module=service)
         paper = backend.get_paper(doc.doc_id)
         paragraphs = doc.paragraph_lookup()
-        gold[doc.doc_id] = to_official_paper(row)
+        reference = to_official_paper(row)
+        if wanted is not None:
+            reference["qas"] = [q for q in reference["qas"] if q["question_id"] in wanted]
+        gold[doc.doc_id] = reference
         qas = row["qas"]
         for qid, question in zip(qas["question_id"], qas["question"], strict=True):
             if not qid or qid in seen:
                 raise ValueError("Missing or repeated question ID")
             seen.add(qid)
+            if wanted is not None and qid not in wanted:
+                continue
             try:
                 record = backend.answer(question, doc.doc_id, [])
                 check_citations(record, paper)
@@ -85,10 +99,15 @@ def main():
     parser.add_argument("--predictions", type=Path,
                         help="New JSONL file. Contains paper text, so keep it out of Git. "
                              "Default: a timestamped file in results/raw/")
+    parser.add_argument("--limit", type=int, help="Score a random sample of this many questions")
+    parser.add_argument("--seed", type=int, default=17, help="Sampling seed for --limit")
     args = parser.parse_args()
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be at least 1")
     model = LocalChat.from_env() if args.local_llm else SentenceBaseline()
     encoder = load_encoder()
     rows = load_qasper(args.split)
+    wanted = None if args.limit is None else sample_questions(rows, args.limit, args.seed)
     name = f"generation_{args.split}_{datetime.now():%Y%m%d-%H%M%S}.jsonl"
     path = args.predictions or Path(__file__).resolve().parents[1] / "results" / "raw" / name
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -96,9 +115,11 @@ def main():
     # Mode x refuses to overwrite the predictions of an earlier run.
     with (open(path, "x", encoding="utf-8") as predictions_file,
           open(path.with_suffix(".failures.jsonl"), "x", encoding="utf-8") as failures_file):
-        gold, predictions, failures = run(rows, model, encoder, predictions_file, failures_file)
+        gold, predictions, failures = run(rows, model, encoder, predictions_file, failures_file,
+                                           wanted)
     print(json.dumps({"split": args.split, "dataset_fingerprint": rows._fingerprint,
                       "provider": type(model).__name__, "papers": len(gold),
+                      **({"limit": args.limit, "seed": args.seed} if args.limit else {}),
                       "failed_questions": failures.total(), "failures": dict(failures),
                       "metrics": evaluate(gold, predictions)}, indent=2))
 

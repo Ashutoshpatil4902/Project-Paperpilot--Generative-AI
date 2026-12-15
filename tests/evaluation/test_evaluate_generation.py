@@ -78,6 +78,18 @@ def test_bad_reply_is_logged_and_scored_as_missing(failure, code):
     assert metrics["Status counts"] == {"supported": 2}
 
 
+def test_sample_is_reproducible_and_scores_only_selected_questions():
+    rows = [row()]
+    wanted = script.sample_questions(rows, 2, 17)
+    assert wanted == script.sample_questions(rows, 2, 17) and len(wanted) == 2
+    assert script.sample_questions(rows, 99, 17) == {"q1", "q2", "q3"}
+    gold, predictions, failures = script.run(
+        rows, script.SentenceBaseline(), Encoder(), io.StringIO(), io.StringIO(), wanted)
+    metrics = evaluate(gold, predictions)
+    assert {p["question_id"] for p in predictions} == wanted and not failures
+    assert metrics["Questions"] == 2 and metrics["Missing predictions"] == 0
+
+
 @pytest.mark.parametrize("failure,error", [(ProviderUnavailable(), errors.BackendUnavailable),
                                            (AuthenticationError(), errors.AuthError)])
 def test_provider_outage_stops_the_run_but_keeps_saved_answers(failure, error):
