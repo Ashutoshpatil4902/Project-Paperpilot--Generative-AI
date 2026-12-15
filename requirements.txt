@@ -9,3 +9,7 @@ pytest>=8.0
 httpx>=0.27
 
 # Part 1 (retrieval, LLM client) and Part 3 (evaluation) add their dependencies below.
+
+# Part 1 (AI core)
+datasets>=2.18
+pandas>=2.0
