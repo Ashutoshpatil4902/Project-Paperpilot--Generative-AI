@@ -420,3 +420,78 @@ Links: PR #2
 
 Next:
 - Agree the scope at the sync and record the outcome here.
+
+## Week 4 (update) - 2026-12-15 - Akhil Nair (Part 1: AI Core)
+
+Focus: BM25 passage retrieval on `part1/bm25-retrieval`, synced with main (`8a629c0`).
+
+Completed:
+- Added a per-document BM25 index, scoped search and versioned results in
+  `src/paperpilot/core/retrieval/`. Paragraphs are the default for the current API.
+- Applied feedback from PRs #10 and #11 on this branch. Clarified the Week 5
+  interface in `docs/interfaces.md` and added context checks for `etc.`, `no.`
+  and `Figs.` in `segmentation.py`. Added eight boundary cases in `test_documents.py`.
+  Splitter v3 changes document versions, so saved citations need their original snapshots.
+
+Experiments and results:
+- Evaluated 2,240 training and 927 validation questions with annotated evidence.
+  On validation, searching paragraphs, headings and captions gave Recall@1/5/10
+  of 12.12% / 39.28% / 55.59% and MRR 0.3610. Mean top-10 search took 0.045 ms
+  per question and indexing took 2.433 ms per paper on the rerun. Three hash seeds reproduced
+  the same rankings. See `docs/bm25.md` and `results/bm25_development.json`.
+- Offline pytest: 156 passed, 2 skipped. A temporary compatibility run with
+  PR #2's evaluation modules (`c2dd9ad`) passed all 194 tests.
+
+Limitations and next steps:
+- Adding headings and captions reduced validation questions with no relevant hit
+  from 68 to 42, but paragraph-only MRR was higher (0.3678). Review missed
+  training examples before comparing semantic retrieval. No held-out run.
+
+## Week 4 (update) - 2026-12-15 - Akhil Nair (Part 1: AI Core)
+
+Focus: Semantic retrieval on `part1/semantic-retrieval`, based on PR #12 (`311a377`).
+
+- Added a pinned Model2Vec encoder and scoped cosine ranking in
+  `src/paperpilot/core/retrieval/semantic.py`. Reused versioned evidence locators
+  and the question loop in `benchmark.py` for direct comparison with BM25.
+- Evaluated 2,240 training and 927 validation questions. Paragraph semantic
+  Recall@10 reached 58.50% against BM25's 55.02% on validation. MRR rose from
+  0.3678 to 0.3883, while Recall@1 fell from 13.07% to 12.82%.
+- Offline pytest including `tests/core/test_semantic.py` passed 168 tests.
+  Two checks awaiting PR #2 were skipped. No held-out evaluation was run.
+- Adding headings and captions lowered semantic MRR to 0.3338. Review these
+  ranking errors before changing defaults. See `docs/semantic.md` and
+  `results/semantic_development.json` for timings and limitations.
+
+## Week 4 (update) - 2026-12-15 - Akhil Nair (Part 1: AI Core)
+
+Focus: Hybrid retrieval on `part1/hybrid-retrieval`, based on PR #13 (`9dd1635`).
+
+- Combined BM25 and Model2Vec with equal-weight reciprocal rank fusion in
+  `src/paperpilot/core/retrieval/hybrid.py`. Kept document order for ties and
+  counted each versioned source once per ranking.
+- Reused the development benchmark for 2,240 training and 927 validation
+  questions. Paragraph validation Recall@10 reached 59.37% and MRR 0.4080,
+  compared with 58.50% and 0.3883 for Model2Vec. Mean top-10 search increased
+  from 0.053 to 0.263 ms because fusion processes both complete rankings.
+- Seven new checks in `tests/core/test_hybrid.py` passed. Offline pytest had
+  175 passes and two skips pending PR #2. No held-out data was used.
+- Review the trade-off between paragraph MRR and caption coverage before
+  integration. See `docs/hybrid.md` and `results/hybrid_development.json`.
+
+## Week 4 (update) - 2026-12-15 - Akhil Nair (Part 1: AI Core)
+
+Focus: Evidence-grounded answers on `part1/answer-generation`, based on PR #14 (`eff1208`).
+
+- Added hybrid evidence selection, exact sentence citation checks, a second
+  support check and abstention in `core/generation.py`. Added a loopback model
+  provider and an injectable service in `core/provider.py` and `core/service.py`.
+- Ran 26 focused tests in `tests/core/test_generation.py`. Offline pytest had
+  201 passes and two skips. A temporary combination with PR #2 (`c2dd9ad`)
+  passed 239 tests after including the frontend assets in the test copy.
+- Ran `scripts/evaluate_generation.py` on all 1,005 validation questions with
+  a deterministic sentence selector. Answer F1 was 0.1329 and evidence F1
+  was 0.1894 with zero unknown citations. The selector cannot answer yes/no.
+  See `results/generation_sentence_baseline.json` and `docs/answer-generation.md`.
+- Next, evaluate the four answer types with a configured local model and
+  review factual support manually. The HTTP provider was tested with mocks only.

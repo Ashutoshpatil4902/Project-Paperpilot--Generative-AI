@@ -1,4 +1,4 @@
-"""Resolve evidence only against an explicitly supplied, authorized snapshot."""
+"""Resolve evidence only against the document snapshot supplied by the caller."""
 
 from dataclasses import dataclass
 

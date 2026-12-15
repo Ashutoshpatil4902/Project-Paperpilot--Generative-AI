@@ -4,9 +4,17 @@
 
 Baseline `00b1358` (PR #5). The examples use synthetic data. This document proposes a contract for Parts 1–3. The current application still uses mock answers. Changes to the shared format require review by all three contributors.
 
+## Week 5 minimum
+
+- Preserve paragraph IDs and zero-based sentence positions.
+- Keep the current Paper and AnswerRecord payloads.
+- Use `list_papers()`, `get_paper(doc_id)` and `answer(question, doc_id, history)` with the error mapping below.
+
+Document versions, offsets and typed heading/caption evidence stay internal to Part 1 for now. Exposing them in the API, claim-level links and cost reporting are later integration work.
+
 ## 1. Document identity and representation
 
-Part 1 owns conversion and source resolution. Part 2 presents authorized documents and validates responses. Part 3 scores predictions against the original dataset.
+Part 1 owns conversion and source resolution. Part 2 presents available papers and validates responses. Part 3 scores predictions against the original dataset.
 
 | Source in the AI Core | API representation | Rule |
 |---|---|---|
@@ -73,7 +81,7 @@ The following synthetic source-index examples illustrate the proposed internal l
 ]
 ```
 
-1. Resolve the authorized version and source key. Check type, section identity and label. Reject unknown or duplicate IDs.
+1. Resolve the pinned version and source key. Check type, section identity and label. Reject unknown or duplicate IDs.
 2. Require `0 <= char_start < char_end <= len(raw)` and a nonblank slice. Require exact equality between `raw[char_start:char_end]` and the displayed quotation. A quotation can be a partial sentence.
 3. For paragraph evidence, require sorted, unique, consecutive sentence positions. They must equal the sentences intersecting the span, with both endpoints inside the first and last selected sentences. Use separate items for disconnected spans. Captions and headings use source offsets directly without paragraph or sentence IDs.
 4. For legacy paragraph records without offsets, match only inside the selected sentences. Whitespace normalization may locate candidates, but only a unique match mapped back to raw text can acquire a verified locator. Preserve ambiguous records as unverified. Reject unsupported locators in new responses.
@@ -125,11 +133,11 @@ Keep the existing AnswerBackend protocol and mock mode. The proposed real adapte
 
 | Synchronous call | Result |
 |---|---|
-| `list_papers()` | A list of authorized paper summaries. |
+| `list_papers()` | A list of available papers in summary form. |
 | `get_paper(doc_id)` | A Paper mapping, or None / KeyError for unknown papers. |
 | `answer(question, doc_id, history)` | An AnswerRecord mapping for this paper. History is an ordered list of question and serialized answer mappings. |
 
-Part 2 scopes the service to authorized documents before lookup. Pass prior accepted turns only, in order, within the same document version. Bound history and selected evidence by the context budget. Validate schema and provenance before persisting a turn. Retry must preserve previous successful answers and avoid concurrent duplicate requests.
+Part 2 scopes the service to available papers before lookup. Pass prior accepted turns only, in order, within the same document version. Bound history and selected evidence by the context budget. Validate schema and provenance before persisting a turn. Retry must preserve previous successful answers and avoid concurrent duplicate requests.
 
 Follow the error mapping in [Part 2 application](part2-application.md). Unknown paper → 404, malformed output → 502, rate limit → 429, provider authentication failure → 503, timeout → 504, unexpected failure → 500. Use a provider deadline below the API deadline including retries. The default API timeout is 60 seconds. A failed provider call is an error, never a factual refusal.
 
@@ -160,7 +168,7 @@ Before switching to the real backend, verify these cases together.
 - A follow-up uses the intended session. Timeout, invalid output and retry leave no partial turn.
 - The mock backend still works. A deliberately missing module returns the existing availability error. A real service can list, open and answer against a synthetic paper offline.
 
-Review decisions still open are the splitter implementation, storage of source versions, and the rollout of typed heading and caption evidence.
+Part 1 uses the heuristic splitter `punctuation-v3`. It keeps numbered references such as `no. 3` and `Figs. S1–S3` together and treats `etc.` before a lowercase word as a continuation. Ambiguous capitalization and numbers starting a new sentence can still produce incorrect boundaries. Retain the original version for saved evidence. Storage of source versions and the rollout of typed heading and caption evidence remain open.
 
 ## 6. Offline verification
 
