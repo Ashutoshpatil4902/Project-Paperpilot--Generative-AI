@@ -2,10 +2,10 @@
 
 **Project proposal · Generative AI — Final Project**
 **Team:** Akhil (Part 1 – AI core) · Ashutosh (Part 2 – Application) · Krishna (Part 3 – Evaluation & quality)
-**Version:** 0.3 (draft for team review) · **Date:** 1 December 2026
+**Version:** 0.4 (draft for team review) · **Date:** 15 December 2026
 
 > **Sources of requirements:** the PaperPilot section of the course specification, the professor's project instructions, and the PaperPilot Team Project Guide v1.0 (`docs/team_guide_v1.0.pdf`).
-> **Mandatory scope** (§3): the six functional and four non-functional requirements, paper upload, and the guide's evaluation plan. Everything else is listed in §14 *Optional extensions*, for the team to choose from later.
+> **Mandatory scope** (§3): the six functional and four non-functional requirements, paper upload, and the guide's evaluation plan. **Open:** the specification also requires items that §14 lists as extensions, so this scope must be revisited by the team. See `docs/requirements_gap.md`, section B.
 > **Technology** (§10): the guide's suggestions; everything else is a candidate option. Final choices are made in week 2 by Akhil with the team (Team Guide §4.3).
 
 ---
@@ -247,11 +247,11 @@ As set up in `README.md`: `src/paperpilot/{core,app,evaluation}` for the three p
 
 ---
 
-## 14. Optional extensions (not required; to choose as a team later)
+## 14. Items outside the agreed scope
 
-The professor encourages going beyond the requirements. These ideas are **not** part of the mandatory scope. We will pick any of them together at a sync, record the decision in `PROGRESS.md`, and only then add them to the plan.
+The team left these out of the mandatory scope on 2026-12-01. Most of them **are required by the specification** (`docs/requirements_gap.md`, section B). Only the reranker and claim-level confidence are purely optional. The team will confirm scope, owners and dates at a sync and record the decision in `PROGRESS.md`.
 
-| Extension | Idea |
+| Item | Idea |
 |---|---|
 | Workspace and collections | Organise and revisit several papers; reading history; notes tied to paper IDs |
 | Login and per-user access control | Separate users' papers, sessions and notes |
