@@ -495,3 +495,18 @@ Focus: Evidence-grounded answers on `part1/answer-generation`, based on PR #14 (
   See `results/generation_sentence_baseline.json` and `docs/answer-generation.md`.
 - Next, evaluate the four answer types with a configured local model and
   review factual support manually. The HTTP provider was tested with mocks only.
+
+## Week 4 (update) - 2026-12-15 - Krishna (Part 3)
+
+Focus: Stop words in hybrid retrieval on `part3/hybrid-candidate-depth`, found while reviewing PR #12.
+
+- Shared stop words counted as BM25 agreement in rank fusion and could bury the best
+  semantic hit. `core/retrieval/hybrid.py` now removes them from the BM25 query only.
+- Paragraph validation Recall@10 rose from 59.37% to 61.26% and MRR from 0.4080 to 0.4098.
+  With headings and captions, MRR fell from 0.3939 to 0.3780. The answer service searches
+  paragraphs only. Limiting fusion depth did not help.
+- Sentence baseline on 1,005 validation questions: Answer F1 0.1363 (was 0.1329),
+  evidence F1 0.1964 (was 0.1894). Offline pytest passed all 240 tests.
+  No held-out data was used.
+- Next: `scripts/evaluate_generation.py` stops on the first rejected citation. Record failures
+  per question before running it with a local model.
