@@ -195,3 +195,29 @@ Links: PR #6 (merged), branch `part2/web-interface`
 Next:
 - Connect to Part 1's module once `docs/interfaces.md` is agreed (week 5 deliverable).
 - Paper upload (in the spec; agreed as mandatory in the proposal).
+
+## Week 4 - 2026-12-15 - Akhil Nair (Part 1: AI Core)
+
+Focus: Shared document and answer interfaces after PR #5.
+
+Completed:
+- Drafted `docs/interfaces.md` to connect passage IDs to the reader and evaluation.
+  Kept the existing AnswerRecord fields and specified versioned source offsets for
+  paragraphs, headings and captions.
+- Added `tests/integration/test_interfaces.py` with synthetic papers, an injected
+  FastAPI service and checks against Part 3's QASPER conversion.
+
+Experiments and results:
+- Offline pytest on `part1/interfaces`: 58 passed, 1 skipped because PR #2 is still open.
+- Temporary combined-source compatibility test using PR #9, PR #2's evaluation
+  modules and the new contract tests: 95 passed. Both evaluation manifest checks
+  passed. No branches were merged and no model or dataset run was performed.
+
+Open issue: The API checks quotes against the full paragraph. A valid quote can
+still point to the wrong sentence. Typed evidence and version storage remain proposals.
+
+Links: `part1/interfaces` based on PR #5 (`00b1358`). Compatibility checks used
+PR #2 (`48a3a4f`) and PR #9 (`a014c77`).
+
+Next: Agree on the splitter and source-version rules with Parts 2 and 3, then
+implement sentence-level source resolution.
