@@ -375,3 +375,24 @@ PR #2 (`48a3a4f`) and PR #9 (`a014c77`).
 
 Next: Agree on the splitter and source-version rules with Parts 2 and 3, then
 implement sentence-level source resolution.
+
+## Week 4 - 2026-12-15 - Krishna (Part 3)
+
+Completed:
+- PR #2 review (Akhil): restored the two PROGRESS entries dropped when main was merged in
+  (`1c79300`): my week 3 entry and Akhil's week 4 entry, both unchanged.
+- Checked the mandatory scope against the professor's specification PDF. Workspace, cross-paper
+  comparison, citation correction, dashboard/export, access control and tagged releases are
+  requirements there, so the 2026-12-01 scope decision needs revisiting. Corrected
+  `docs/requirements_gap.md` (section B, S1-S14) and the scope notes in `docs/proposal.md`.
+
+Experiments and results:
+- 95 tests pass; the held-out split and regression set manifest checks both report no changes.
+
+Obstacles:
+- The scope is not settled: S1-S14 need a team decision, owners and dates.
+
+Links: PR #2
+
+Next:
+- Agree the scope at the sync and record the outcome here.
