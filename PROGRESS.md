@@ -246,3 +246,29 @@ Experiments and results:
 Limitations and next steps:
 - Review sentence boundaries on development papers. Agree with Part 2 on storing
   versions and displaying heading and caption evidence before exposing those types.
+
+## Week 4 (update) - 2026-12-15 - Akhil Nair (Part 1: AI Core)
+
+Focus: BM25 passage retrieval on `part1/bm25-retrieval`, synced with main (`8a629c0`).
+
+Completed:
+- Added a per-document BM25 index, scoped search and versioned results in
+  `src/paperpilot/core/retrieval/`. Paragraphs are the default for the current API.
+- Applied feedback from PRs #10 and #11 on this branch. Clarified the Week 5
+  interface in `docs/interfaces.md` and added context checks for `etc.`, `no.`
+  and `Figs.` in `segmentation.py`. Added eight boundary cases in `test_documents.py`.
+  Splitter v3 changes document versions, so saved citations need their original snapshots.
+
+Experiments and results:
+- Evaluated 2,240 training and 927 validation questions with annotated evidence.
+  On validation, searching paragraphs, headings and captions gave Recall@1/5/10
+  of 12.12% / 39.28% / 55.59% and MRR 0.3610. Mean top-10 search took 0.045 ms
+  per question and indexing took 2.433 ms per paper on the rerun. Three hash seeds reproduced
+  the same rankings. See `docs/bm25.md` and `results/bm25_development.json`.
+- Offline pytest: 156 passed, 2 skipped. A temporary compatibility run with
+  PR #2's evaluation modules (`c2dd9ad`) passed all 194 tests.
+
+Limitations and next steps:
+- Adding headings and captions reduced validation questions with no relevant hit
+  from 68 to 42, but paragraph-only MRR was higher (0.3678). Review missed
+  training examples before comparing semantic retrieval. No held-out run.
