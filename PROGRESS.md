@@ -251,3 +251,27 @@ Links: PR #5 (merged), PR #7 review, branch `part2/retry-fix`
 Next:
 - Paper upload (mandatory in the proposal).
 - Connect to Part 1's `answer()` once `docs/interfaces.md` is agreed (week 5 deliverable).
+
+## Week 4 (update) - 2026-12-15 - Ashutosh (Part 2)
+
+Completed:
+- Reviewed and approved PR #10 (Akhil, `docs/interfaces.md`). Checked it against the Part 2 code:
+  the service methods (`list_papers`, `get_paper`, `answer`), the history format and the error
+  codes all match the current API. `pytest -q` on the branch: 58 passed, 1 skipped (needs PR #2).
+- Asked for two edits in the review: a "Week 5 minimum" list separating what we build first from
+  later work (document versions, character offsets, heading/caption evidence, claims, cost), and
+  "available papers" instead of "authorized papers", since login is outside the agreed scope.
+- Resolved the PR #2 merge conflicts with `main` (after PR #5 merged): kept every PROGRESS entry
+  unchanged in date order and both Part 1 (`datasets`, `pandas`) and Part 3 (`tiktoken`)
+  requirements. On the merged branch: 92 tests pass and both evaluation `--check` scripts pass.
+
+Review feedback received:
+- From Akhil in `docs/interfaces.md`: the citation check accepts a quote from anywhere in the
+  paragraph, so a wrong sentence id can pass. Confirmed in `answer_backend.py`; fix planned for
+  the next Part 2 push.
+
+Links: PR #10, PR #2
+
+Next:
+- Check the quote against the cited sentences only.
+- Switch the core module name to `paperpilot.core.service` when Part 1's service exists.
