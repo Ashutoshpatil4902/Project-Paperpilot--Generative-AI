@@ -224,3 +224,30 @@ Links: PR #2, PR #5, PR #7 (merged), PR #8
 Next:
 - Fix the Retry button, then paper upload.
 - Re-approve PR #2 and PR #5 once the requested changes are in.
+
+## Week 4 - 2026-12-15 - Ashutosh (Part 2)
+
+Completed:
+- Approved and merged PR #5 (Part 1 dataset loading and passage IDs) after the fixes from my
+  2 December review were pushed to the branch. Checked `main` after the merge: 56 tests pass
+  (42 app + 14 core).
+- Fixed the Retry button reported by Krishna in the PR #7 review: Retry now removes the failed
+  question's own message instead of the last message on screen, and does nothing while another
+  question is still running.
+
+Experiments and results:
+- Browser check with Playwright: the first question fails with a retryable 429, a second question
+  is answered, then Retry is clicked. Before the fix the second answer was deleted and the failed
+  question appeared twice; after the fix both questions keep their answers. No JavaScript errors.
+- `pytest -q`: 56 passed.
+
+Obstacles:
+- PR #2 (Part 3 proposal, which now also contains PR #8) is still waiting for the changes I
+  requested on 2026-12-10.
+- `docs/interfaces.md` is still missing, so the app stays on the mock backend.
+
+Links: PR #5 (merged), PR #7 review, branch `part2/retry-fix`
+
+Next:
+- Paper upload (mandatory in the proposal).
+- Connect to Part 1's `answer()` once `docs/interfaces.md` is agreed (week 5 deliverable).
