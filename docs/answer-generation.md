@@ -45,7 +45,12 @@ With PR #2's evaluation modules available, run
 `HF_HUB_OFFLINE=1 PYTHONPATH=src python scripts/evaluate_generation.py --split validation`.
 The only other split allowed is train. Add `--local-llm` to explicitly use a configured
 local model. Predictions use a copy with the original QASPER question ID.
-Only aggregate results are printed.
+Only aggregate results are printed. Predictions are saved one by one to a new file in
+`results/raw/`, or to the path given with `--predictions`. They contain paper text, so
+never commit them. Rejected output, invalid citations, timeouts and rate limits are listed
+by question ID in a matching `.failures.jsonl` file. They score zero as missing predictions
+and are counted in `failed_questions`. An unavailable provider or a rejected key stops the
+run. Saved predictions can be scored with `scripts/evaluate_predictions.py`.
 
 The [offline baseline](../results/generation_sentence_baseline.json) selects the sentence
 with the most distinct question tokens longer than three characters, requiring two
