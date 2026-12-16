@@ -1,0 +1,177 @@
+{
+  "run_date": "2026-12-15",
+  "platform": "macOS arm64",
+  "datasets": "5.2.0",
+  "pyarrow": "26.0.1",
+  "qasper_cache_revision": "06806e4608976fc2fac0a090ac425d5b2b29caf4",
+  "pythonhashseed": 17,
+  "repeat_check": "Seed 71 reproduced all four ranking hashes, counts and quality scores. Timings below are from seed 17.",
+  "python": "3.12.16",
+  "parameters": {
+    "k1": 1.2,
+    "b": 0.75
+  },
+  "train": {
+    "dataset_fingerprint": "33fe0ce0e5df3695",
+    "all_sources": {
+      "papers": 888,
+      "questions": 2593,
+      "excluded": 353,
+      "evaluated": 2240,
+      "evidence": 4110,
+      "unmatched": 0,
+      "ambiguous": 6,
+      "no_hit": 138,
+      "recall@1": 0.11804975778190063,
+      "recall@5": 0.3754750358768216,
+      "recall@10": 0.5445541400563721,
+      "mrr": 0.3114020462417312,
+      "index": {
+        "mean_ms": 2.630376649774775,
+        "p95_ms": 7.300458,
+        "total_s": 2.335774465
+      },
+      "search_top10": {
+        "mean_ms": 0.04823578303571429,
+        "p95_ms": 0.070625,
+        "total_s": 0.108048154
+      },
+      "ranking_sha256": "4c8919440b02989938fb482cea4ea0b81ee8fdf4e0a91f377e2103314cc8ecb9"
+    },
+    "paragraphs_only": {
+      "papers": 888,
+      "questions": 2593,
+      "excluded": 353,
+      "evaluated": 2240,
+      "evidence": 4110,
+      "unmatched": 0,
+      "ambiguous": 6,
+      "no_hit": 238,
+      "recall@1": 0.12607039785611215,
+      "recall@5": 0.38603735054627913,
+      "recall@10": 0.5381494039194932,
+      "mrr": 0.3201605349642642,
+      "index": {
+        "mean_ms": 2.4489947545045045,
+        "p95_ms": 5.928166,
+        "total_s": 2.174707342
+      },
+      "search_top10": {
+        "mean_ms": 0.048096782589285715,
+        "p95_ms": 0.067292,
+        "total_s": 0.107736793
+      },
+      "ranking_sha256": "f62cb02301ff6bd62cb701a41a7e68adc6f0c97e88bfe132a17dcc70b688515f"
+    }
+  },
+  "validation": {
+    "dataset_fingerprint": "ababcf9e3102cb4e",
+    "all_sources": {
+      "papers": 281,
+      "questions": 1005,
+      "excluded": 78,
+      "evaluated": 927,
+      "evidence": 2085,
+      "unmatched": 0,
+      "ambiguous": 8,
+      "no_hit": 42,
+      "recall@1": 0.12119874150618487,
+      "recall@5": 0.39279559263378033,
+      "recall@10": 0.5558794430962716,
+      "mrr": 0.3609757816315377,
+      "index": {
+        "mean_ms": 2.4000328896797156,
+        "p95_ms": 4.733417,
+        "total_s": 0.674409242
+      },
+      "search_top10": {
+        "mean_ms": 0.0443330355987055,
+        "p95_ms": 0.0645,
+        "total_s": 0.041096724
+      },
+      "ranking_sha256": "c39ad86d781964f8e993f382b72eb239183226af90cd2cf8c5c9f023a4857468"
+    },
+    "paragraphs_only": {
+      "papers": 281,
+      "questions": 1005,
+      "excluded": 78,
+      "evaluated": 927,
+      "evidence": 2085,
+      "unmatched": 0,
+      "ambiguous": 8,
+      "no_hit": 68,
+      "recall@1": 0.13072597562888824,
+      "recall@5": 0.39348906654731897,
+      "recall@10": 0.5502446011345687,
+      "mrr": 0.3678087229674902,
+      "index": {
+        "mean_ms": 2.242694658362989,
+        "p95_ms": 5.422542,
+        "total_s": 0.630197199
+      },
+      "search_top10": {
+        "mean_ms": 0.04354611758360302,
+        "p95_ms": 0.062583,
+        "total_s": 0.040367251
+      },
+      "ranking_sha256": "6757093f3e4d1b08a90f2aa134397bb19ff8e1839c9173cee6ca03c9f793b46c"
+    }
+  },
+  "verification_run": {
+    "pythonhashseed": 113,
+    "verified": "Both dataset fingerprints, all four ranking hashes, counts and quality scores match the reference run.",
+    "train": {
+      "all_sources": {
+        "index": {
+          "mean_ms": 2.722875386261261,
+          "p95_ms": 7.148792,
+          "total_s": 2.417913343
+        },
+        "search_top10": {
+          "mean_ms": 0.05116902767857143,
+          "p95_ms": 0.076125,
+          "total_s": 0.114618622
+        }
+      },
+      "paragraphs_only": {
+        "index": {
+          "mean_ms": 2.4356529009009007,
+          "p95_ms": 5.997209,
+          "total_s": 2.162859776
+        },
+        "search_top10": {
+          "mean_ms": 0.047561754910714286,
+          "p95_ms": 0.067584,
+          "total_s": 0.106538331
+        }
+      }
+    },
+    "validation": {
+      "all_sources": {
+        "index": {
+          "mean_ms": 2.432743046263345,
+          "p95_ms": 4.417208,
+          "total_s": 0.683600796
+        },
+        "search_top10": {
+          "mean_ms": 0.04497604854368932,
+          "p95_ms": 0.064083,
+          "total_s": 0.041692797
+        }
+      },
+      "paragraphs_only": {
+        "index": {
+          "mean_ms": 2.2912847295373666,
+          "p95_ms": 4.431958,
+          "total_s": 0.643851009
+        },
+        "search_top10": {
+          "mean_ms": 0.0444507928802589,
+          "p95_ms": 0.065042,
+          "total_s": 0.041205885
+        }
+      }
+    }
+  },
+  "splitter_version": "punctuation-v3"
+}
