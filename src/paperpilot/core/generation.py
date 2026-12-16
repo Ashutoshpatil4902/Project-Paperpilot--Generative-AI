@@ -86,14 +86,15 @@ def _context(doc: Document, index: Retriever, scope: Scope, query: str):
     return spans, sentences
 
 
-def generate(doc: Document, index: Retriever, scope: Scope, question: str, model: Model) -> dict:
+def generate(doc: Document, index: Retriever, scope: Scope, question: str, model: Model,
+             *, context=_context) -> dict:
     if not question.strip() or len(question) > 2000:
         raise ValueError("Invalid question length")
     base = {"question_id": f"user-{uuid4().hex}", "doc_id": doc.doc_id}
     refusal = dict(base, answer_type="unanswerable", status="not_in_paper", evidence=[],
                    answer="The retrieved evidence is insufficient to answer this question.",
                    clarifications=["Can you specify a method, result or section?"])
-    spans, sentences = _context(doc, index, scope, question)
+    spans, sentences = context(doc, index, scope, question)
     if not spans:
         return refusal
     raw = model.complete(GENERATE, {"question": question, "sentences": sentences})
