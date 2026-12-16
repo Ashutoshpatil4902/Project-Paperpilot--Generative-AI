@@ -349,6 +349,35 @@ Next:
 - Whole-paper and BM25 baseline runs on the development split once Part 1's generator is ready
   (week 4 deliverable).
 
+## Week 3 (update) - 2026-12-10 - Ashutosh (Part 2)
+
+Completed:
+- PR #7 (web interface) reviewed and approved by Krishna and merged into `main`.
+- Reviewed PR #8 (Part 3 held-out split, metrics, regression set, citation audit). It was merged
+  into PR #2's branch without a review, so I checked it before re-approving #2:
+  - `pytest -q`: 75 passed on the PR #8 branch.
+  - `scripts/make_heldout_split.py --check` (1,451 / 150 / 1,169) and
+    `scripts/make_regression_set.py --check` (20 questions, none in the held-out split): both OK.
+  - The vendored QASPER evaluator is byte-identical to allenai/qasper-led-baseline at the cited
+    commit; the metrics wrapper drops unknown paragraph IDs, so invented citations score nothing.
+- Requested changes on PR #2: no self-merging into a branch under review, remove the AI tool tag
+  from PR #8's description, and list the PR #8 content in PR #2's description.
+- PR #5 (Part 1): Krishna pushed the fixes from my review onto Akhil's branch; waiting for Akhil
+  to confirm the changes before I re-approve.
+
+Review feedback received:
+- From Krishna on PR #7: the Retry button removes the last message on screen, which can be the
+  wrong one (`frontend/app.js`). Accepted; fix planned for the next Part 2 push.
+
+Correction:
+- The week 3 entry (2026-12-09) should link PR #7, not PR #6, for the web interface.
+
+Links: PR #2, PR #5, PR #7 (merged), PR #8
+
+Next:
+- Fix the Retry button, then paper upload.
+- Re-approve PR #2 and PR #5 once the requested changes are in.
+
 ## Week 4 - 2026-12-15 - Akhil Nair (Part 1: AI Core)
 
 Focus: Shared document and answer interfaces after PR #5.
@@ -512,3 +541,54 @@ Focus: End-to-end integration on `part1/end-to-end-integration` from PR #12 (`9d
   the original question ID with Part 3. No unknown citations in that prediction.
 - The demo uses deterministic extraction. Coordinate PDF ingestion and session
   version handling with Part 2. See `docs/end-to-end-integration.md`.
+
+## Week 4 - 2026-12-15 - Ashutosh (Part 2)
+
+Completed:
+- Approved and merged PR #5 (Part 1 dataset loading and passage IDs) after the fixes from my
+  2 December review were pushed to the branch. Checked `main` after the merge: 56 tests pass
+  (42 app + 14 core).
+- Fixed the Retry button reported by Krishna in the PR #7 review: Retry now removes the failed
+  question's own message instead of the last message on screen, and does nothing while another
+  question is still running.
+
+Experiments and results:
+- Browser check with Playwright: the first question fails with a retryable 429, a second question
+  is answered, then Retry is clicked. Before the fix the second answer was deleted and the failed
+  question appeared twice; after the fix both questions keep their answers. No JavaScript errors.
+- `pytest -q`: 56 passed.
+
+Obstacles:
+- PR #2 (Part 3 proposal, which now also contains PR #8) is still waiting for the changes I
+  requested on 2026-12-10.
+- `docs/interfaces.md` is still missing, so the app stays on the mock backend.
+
+Links: PR #5 (merged), PR #7 review, branch `part2/retry-fix`
+
+Next:
+- Paper upload (mandatory in the proposal).
+- Connect to Part 1's `answer()` once `docs/interfaces.md` is agreed (week 5 deliverable).
+
+## Week 4 (update) - 2026-12-15 - Ashutosh (Part 2)
+
+Completed:
+- Reviewed and approved PR #10 (Akhil, `docs/interfaces.md`). Checked it against the Part 2 code:
+  the service methods (`list_papers`, `get_paper`, `answer`), the history format and the error
+  codes all match the current API. `pytest -q` on the branch: 58 passed, 1 skipped (needs PR #2).
+- Asked for two edits in the review: a "Week 5 minimum" list separating what we build first from
+  later work (document versions, character offsets, heading/caption evidence, claims, cost), and
+  "available papers" instead of "authorized papers", since login is outside the agreed scope.
+- Resolved the PR #2 merge conflicts with `main` (after PR #5 merged): kept every PROGRESS entry
+  unchanged in date order and both Part 1 (`datasets`, `pandas`) and Part 3 (`tiktoken`)
+  requirements. On the merged branch: 92 tests pass and both evaluation `--check` scripts pass.
+
+Review feedback received:
+- From Akhil in `docs/interfaces.md`: the citation check accepts a quote from anywhere in the
+  paragraph, so a wrong sentence id can pass. Confirmed in `answer_backend.py`; fix planned for
+  the next Part 2 push.
+
+Links: PR #10, PR #2
+
+Next:
+- Check the quote against the cited sentences only.
+- Switch the core module name to `paperpilot.core.service` when Part 1's service exists.
