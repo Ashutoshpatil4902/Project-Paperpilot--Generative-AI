@@ -41,6 +41,41 @@ def test_shared_second_place_wins_and_single_method_candidates_survive():
     assert reconstruct(doc, hits[0].locator) == "car road"
 
 
+def test_stop_word_matches_do_not_bury_the_best_semantic_hit():
+    class Paraphrase:
+        def encode(self, sentences):
+            return np.array([[1, 0] if text in ("what is the car", "automobile") else [0.1, 1]
+                             for text in sentences])
+
+    doc, scope = paper(["automobile"] + [f"the filler {i}" for i in range(40)])
+    hits = Hybrid(doc, scope=scope, encoder=Paraphrase()).search("what is the car", scope=scope)
+    assert hits[0].source.source_id == "p:s0:p0"
+
+
+class Flat:
+    """Every text gets the same vector, so only the lexical ranking can decide."""
+
+    def encode(self, sentences):
+        return np.ones((len(sentences), 2))
+
+
+@pytest.mark.parametrize("query,target", [
+    ("Which model did not converge?", "One run did not finish."),
+    ("Is there no improvement?", "We saw no gain."),
+    ("What is the effect of NO?", "NO relaxes the vessel wall."),
+])
+def test_negation_and_nitric_oxide_stay_searchable(query, target):
+    doc, scope = paper(["Filler text one.", "Filler text two.", target])
+    hits = Hybrid(doc, scope=scope, encoder=Flat()).search(query, scope=scope)
+    assert hits[0].source.raw == target
+
+
+@pytest.mark.parametrize("query", ["What is it?", "the", "How did they do this?"])
+def test_query_with_only_stop_words_returns_nothing(query):
+    doc, scope = paper(["What is it? They did this.", "the"])
+    assert Hybrid(doc, scope=scope, encoder=Flat()).search(query, scope=scope) == []
+
+
 def test_duplicate_ids_count_once_per_list_and_ties_use_document_order():
     doc, scope = paper(["car", "car"])
     a, b = BM25(doc, scope=scope).search("car", scope=scope)

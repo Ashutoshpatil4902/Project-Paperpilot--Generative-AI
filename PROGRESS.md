@@ -592,3 +592,31 @@ Links: PR #10, PR #2
 Next:
 - Check the quote against the cited sentences only.
 - Switch the core module name to `paperpilot.core.service` when Part 1's service exists.
+
+## Week 4 (update) - 2026-12-15 - Krishna (Part 3)
+
+Focus: Stop words in hybrid retrieval on `part3/hybrid-candidate-depth`, found while reviewing PR #12.
+
+- Shared stop words counted as BM25 agreement in rank fusion and could bury the best
+  semantic hit. `core/retrieval/hybrid.py` now removes them from the BM25 query only.
+- Paragraph validation Recall@10 rose from 59.37% to 61.26% and MRR from 0.4080 to 0.4098.
+  With headings and captions, MRR fell from 0.3939 to 0.3780. The answer service searches
+  paragraphs only. Limiting fusion depth did not help.
+- Sentence baseline on 1,005 validation questions: Answer F1 0.1363 (was 0.1329),
+  evidence F1 0.1964 (was 0.1894). Offline pytest passed all 240 tests.
+  No held-out data was used.
+- Next: `scripts/evaluate_generation.py` stops on the first rejected citation. Record failures
+  per question before running it with a local model.
+
+## Week 4 (update) - 2026-12-16 - Krishna (Part 3)
+
+Focus: Akhil's review of PR #16 on `part3/hybrid-candidate-depth`.
+
+- Kept "no" and "not" in the BM25 query, for negation and for NO (nitric oxide). A query made
+  only of stop words now returns no results instead of arbitrary semantic matches.
+- Added six regression cases in `tests/core/test_hybrid.py`. All six fail on the previous code.
+  Offline pytest passed all 254 tests.
+- Reran the benchmark: paragraph validation Recall@10 stays at 61.26% and MRR is 0.4093
+  (was 0.4098). The sentence baseline scores did not change. No development question consists
+  only of stop words. No held-out data was used.
+- Restored three progress entries that a merge from `main` had dropped from this branch.
