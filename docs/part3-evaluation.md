@@ -15,6 +15,8 @@ Every number in the final report must be reproducible by one command from a clea
 | `scripts/evaluate_predictions.py` | Scores a predictions file on `heldout`, `heldout_small` or a development split. |
 | `eval/regression_set.json` + `scripts/make_regression_set.py` | Fixed 20-question regression set from the validation split (6 extractive, 5 abstractive, 5 yes/no, 4 unanswerable; one question per paper; text evidence only). `--check` verifies it and confirms none is in the held-out split. |
 | `src/paperpilot/evaluation/audit.py` + `scripts/citation_audit.py` | Citation audit: seeded sample of 100 answers, label sheets for two labellers, unsupported-answer rate and Cohen's kappa. Procedure: `docs/citation_audit.md`. |
+| `src/paperpilot/evaluation/baselines.py` + `scripts/evaluate_generation.py --system` | Hybrid, BM25 and whole-paper systems with the same generator; tokens and latency per question. Method and results: `docs/baselines.md`. |
+| `scripts/compare_systems.py` | Paired differences between saved runs with bootstrap intervals over papers. |
 | `src/paperpilot/evaluation/context_length.py` + `scripts/count_paper_tokens.py` | Tokens per development paper and how many exceed 8k / 16k / 32k / 128k contexts, for the whole-paper baseline. Output: `results/paper_lengths_development.json`. |
 
 ## Metrics
