@@ -17,7 +17,8 @@ record = backend.answer(question, doc_id, [])
 
 The existing automatic core import still expects `paperpilot_core`. This example uses explicit
 injection. Only supply authorized documents. Changing the workspace or versions requires a
-new service. Prior turns lack trusted version pins, so the service ignores history for now.
+new service. [Follow-ups](end-to-end-integration.md#follow-ups) use a short topic
+from the current service's verified sources. The transcript stays out of the prompt.
 
 ## Local generation
 

@@ -512,3 +512,17 @@ Focus: End-to-end integration on `part1/end-to-end-integration` from PR #12 (`9d
   the original question ID with Part 3. No unknown citations in that prediction.
 - The demo uses deterministic extraction. Coordinate PDF ingestion and session
   version handling with Part 2. See `docs/end-to-end-integration.md`.
+
+## Week 4 (update) - 2026-12-16 - Akhil Nair (Part 1: AI Core)
+
+Focus: Conversational follow-ups on `part1/conversational-followups` from `c755975` (PR #18).
+
+- Added bounded, version-aware topic lookup in `core/conversation.py` and
+  `core/service.py`. Updated `generation.py` and `baseline.py` to retrieve fresh
+  evidence for follow-ups without sending previous answer text to the model.
+- Eight tests in `tests/integration/test_followups.py` passed. Full offline suite
+  passed 255 tests. A cached Model2Vec smoke test retrieved a separate BERT
+  accuracy citation on a synthetic paper with a competing SVM result.
+- Documented reference handling in `docs/end-to-end-integration.md` and
+  `docs/answer-generation.md`. Unknown names, ambiguous references and cache
+  loss can require clarification. Next, check more aliases and comparisons.
