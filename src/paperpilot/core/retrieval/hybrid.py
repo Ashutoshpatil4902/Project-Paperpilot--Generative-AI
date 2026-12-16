@@ -4,10 +4,20 @@ from dataclasses import replace
 
 from ..documents import Document
 from . import Result, Scope
-from .bm25 import BM25
+from .bm25 import BM25, tokenize
 from .semantic import Encoder, Semantic
 
 RRF_K = 60
+
+# Any source in both lists outscores one found by a single method until about
+# rank 62, so a shared "the" must not count as lexical agreement.
+# "no" and "not" stay searchable: they carry negation, and NO is also nitric oxide.
+STOP_WORDS = frozenset("""
+a an the and or but if of in on at by for with to from as is are was were be been
+being do does did have has had it its this that these those they their them he she
+we you i what which who whom whose how when where why can could will would should
+may might than then there here into about over under between such so
+""".split())
 
 
 def _fuse(rankings: tuple[list[Result], ...], scope: Scope,
@@ -53,6 +63,9 @@ class Hybrid:
         if not top_k or not self._order:
             return []
         # Fuse before truncation so a shared lower-ranked source can win at k=1.
-        rankings = tuple(index.search(query, scope=scope, top_k=len(self._order))
-                         for index in (self._lexical, self._semantic))
+        content = " ".join(term for term in tokenize(query) if term not in STOP_WORDS)
+        if not content:
+            return []  # Nothing to search for. Semantic scores would be arbitrary.
+        rankings = (self._lexical.search(content, scope=scope, top_k=len(self._order)),
+                    self._semantic.search(query, scope=scope, top_k=len(self._order)))
         return _fuse(rankings, scope, self._order, top_k)

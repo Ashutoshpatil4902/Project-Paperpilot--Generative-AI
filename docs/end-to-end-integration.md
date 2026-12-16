@@ -53,4 +53,4 @@ topics require clarification.
 Restarting the service clears this cache. Stored turns remain readable.
 Session selection is enforced by Part 2, which passes no session ID to Part 1.
 The deterministic selector handles common method questions and accuracy wording.
-Earlier baseline scores describe the previous selector.
+The saved baseline scores were refreshed with this selector.
