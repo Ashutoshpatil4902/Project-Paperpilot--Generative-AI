@@ -78,6 +78,17 @@ def test_bad_reply_is_logged_and_scored_as_missing(failure, code):
     assert metrics["Status counts"] == {"supported": 2}
 
 
+def test_resumed_run_asks_only_the_missing_questions():
+    complete, _, logged = execute(lambda reply: {"bad": 1})
+    files = io.StringIO(), io.StringIO()
+    earlier = [p for p in complete[1] if p["question_id"] == "q1"], logged
+    _, predictions, failures = script.run([row()], script.SentenceBaseline(), Encoder(), *files,
+                                          earlier=earlier)
+    assert predictions == complete[1] and failures == complete[2]
+    assert [json.loads(x)["question_id"] for x in files[0].getvalue().splitlines()] == ["q3"]
+    assert not files[1].getvalue()
+
+
 def test_sample_is_reproducible_and_scores_only_selected_questions():
     rows = [row()]
     wanted = script.sample_questions(rows, 2, 17)

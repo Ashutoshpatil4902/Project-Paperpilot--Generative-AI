@@ -37,6 +37,11 @@ def sample_questions(rows, limit, seed):
     return set(random.Random(seed).sample(ids, min(limit, len(ids))))
 
 
+def read_lines(path):
+    with open(path, encoding="utf-8") as file:
+        return [json.loads(line) for line in file]
+
+
 def usage(start, meter):
     """Cost of one question, including its support check. Only measured with a live model."""
     if meter is None:
@@ -46,9 +51,15 @@ def usage(start, meter):
 
 
 def run(rows, model, encoder, predictions_file, failures_file, wanted=None,
-        system="hybrid", meter=None):
-    """Return gold, predictions and failure counts. Each line is flushed at once."""
-    gold, predictions, failures, seen = {}, [], Counter(), set()
+        system="hybrid", meter=None, earlier=((), ())):
+    """Return gold, predictions and failure counts. Each line is flushed at once.
+
+    `earlier` holds the saved predictions and failures of an interrupted run.
+    """
+    gold, seen = {}, set()
+    predictions = list(earlier[0])
+    failures = Counter(item["error"] for item in earlier[1])
+    done = {item["question_id"] for saved in earlier for item in saved}
 
     def save(file, item):
         file.write(json.dumps(item) + "\n")
@@ -71,7 +82,7 @@ def run(rows, model, encoder, predictions_file, failures_file, wanted=None,
             if not qid or qid in seen:
                 raise ValueError("Missing or repeated question ID")
             seen.add(qid)
-            if wanted is not None and qid not in wanted:
+            if qid in done or (wanted is not None and qid not in wanted):
                 continue
             if meter:
                 meter.reset()
@@ -96,6 +107,8 @@ def main():
     parser.add_argument("--predictions", type=Path,
                         help="New JSONL file. Contains paper text, so keep it out of Git. "
                              "Default: a timestamped file in results/raw/")
+    parser.add_argument("--resume", action="store_true", help="Continue an interrupted run in "
+                        "--predictions. Use the same options, model and code as before")
     parser.add_argument("--limit", type=int, help="Score a random sample of this many questions")
     parser.add_argument("--seed", type=int, default=17, help="Sampling seed for --limit")
     parser.add_argument("--system", choices=SYSTEMS, default="hybrid")
@@ -108,6 +121,8 @@ def main():
         parser.error("--local-llm needs --model-version, so the run can be reproduced")
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be at least 1")
+    if args.resume and not args.predictions:
+        parser.error("--resume needs the --predictions file of the interrupted run")
     meter = Meter() if args.local_llm else None
     # The app limits each call to 20 s. Whole papers need longer, so every system gets the same.
     model = (LocalChat(os.getenv("LLM_MODEL", ""), port=int(os.getenv("LLM_PORT", "11434")),
@@ -120,11 +135,14 @@ def main():
     path = args.predictions or Path(__file__).resolve().parents[1] / "results" / "raw" / name
     path.parent.mkdir(parents=True, exist_ok=True)
     print(f"Saving predictions to {path}", file=sys.stderr)
+    failed = path.with_suffix(".failures.jsonl")
+    earlier = (read_lines(path), read_lines(failed)) if args.resume else ((), ())
     # Mode x refuses to overwrite the predictions of an earlier run.
-    with (open(path, "x", encoding="utf-8") as predictions_file,
-          open(path.with_suffix(".failures.jsonl"), "x", encoding="utf-8") as failures_file):
+    mode = "a" if args.resume else "x"
+    with (open(path, mode, encoding="utf-8") as predictions_file,
+          open(failed, mode, encoding="utf-8") as failures_file):
         gold, predictions, failures = run(rows, model, encoder, predictions_file, failures_file,
-                                           wanted, args.system, meter)
+                                           wanted, args.system, meter, earlier)
     report = json.dumps({"system": args.system, "split": args.split, "dataset_fingerprint": rows._fingerprint,
                       "provider": type(model).__name__,
                       **({"model": model.model, "model_version": args.model_version,
@@ -132,6 +150,7 @@ def main():
                           "timeout_seconds": args.timeout} if args.local_llm else {}),
                       "papers": len(gold),
                       **({"limit": args.limit, "seed": args.seed} if args.limit else {}),
+                      **({"resumed_after": sum(map(len, earlier))} if args.resume else {}),
                       "failed_questions": failures.total(), "failures": dict(failures),
                       "metrics": evaluate(gold, predictions)}, indent=2)
     print(report)

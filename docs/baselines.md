@@ -38,5 +38,6 @@ python scripts/compare_systems.py hybrid=results/raw/hybrid.jsonl bm25=results/r
 ```
 
 Predictions contain paper text and stay in `results/raw/`, which Git ignores.
+If a run is interrupted, repeat its command with `--resume` to ask only the missing questions.
 Add `--limit 50` for a quick trial. Without `--local-llm` the same commands run the
 deterministic sentence selector, which checks the pipeline without a model.
