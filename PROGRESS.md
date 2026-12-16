@@ -495,3 +495,20 @@ Focus: Evidence-grounded answers on `part1/answer-generation`, based on PR #14 (
   See `results/generation_sentence_baseline.json` and `docs/answer-generation.md`.
 - Next, evaluate the four answer types with a configured local model and
   review factual support manually. The HTTP provider was tested with mocks only.
+
+## Week 4 (update) - 2026-12-15 - Akhil Nair (Part 1: AI Core)
+
+Focus: End-to-end integration on `part1/end-to-end-integration` from PR #12 (`9d910bc`).
+
+- Added `core/bootstrap.py` to inject the hybrid answer service into FastAPI
+  with a cached offline encoder and sessions scoped to workspace and document
+  versions. Shared the unchanged sentence selector between `core/baseline.py`
+  and `scripts/evaluate_generation.py`.
+- Eight focused tests in `tests/integration/test_end_to_end.py` passed, including
+  failure paths that must leave the session unchanged. Full offline suite passed
+  all 247 tests.
+- Verified saved answers over local HTTP for a synthetic parsed upload and one
+  QASPER validation question. Reconstructed the validation quote and checked
+  the original question ID with Part 3. No unknown citations in that prediction.
+- The demo uses deterministic extraction. Coordinate PDF ingestion and session
+  version handling with Part 2. See `docs/end-to-end-integration.md`.

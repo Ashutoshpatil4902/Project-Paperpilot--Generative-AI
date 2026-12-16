@@ -14,11 +14,10 @@ from pathlib import Path
 
 from paperpilot.app import errors
 from paperpilot.app.answer_backend import CoreBackend, check_citations
+from paperpilot.core.baseline import SentenceBaseline
 from paperpilot.core.dataset import load_qasper
 from paperpilot.core.documents import from_qasper
-from paperpilot.core.generation import VERIFY
 from paperpilot.core.provider import LocalChat
-from paperpilot.core.retrieval.bm25 import tokenize
 from paperpilot.core.retrieval.semantic import load_encoder
 from paperpilot.core.service import AnswerService
 from paperpilot.evaluation.gold import to_official_paper
@@ -29,21 +28,6 @@ from paperpilot.evaluation.metrics import evaluate, from_answer_record
 PER_QUESTION = (errors.MalformedOutput, errors.InvalidCitation,
                 errors.BackendTimeout, errors.RateLimited)
 
-
-class SentenceBaseline:
-    """Diagnostic sentence selection only. Word overlap does not establish entailment."""
-
-    def complete(self, instruction, data):
-        if instruction == VERIFY:
-            return {"verified": data["answer"] in data["sentences"].values()}
-        words = {w for w in tokenize(data["question"]) if len(w) > 3}
-        matches = [(len(words.intersection(tokenize(text))), key, text)
-                   for key, text in data["sentences"].items() if len(text) <= 1500]
-        if not matches or max(matches)[0] < 2:
-            return dict(answer_type="unanswerable", status="not_in_paper", answer="", citations=[])
-        _, key, text = max(matches, key=lambda match: match[0])
-        return dict(answer_type="extractive", status="supported", answer=text,
-                    citations=[{"id": key, "quote": text}])
 
 
 def sample_questions(rows, limit, seed):
