@@ -634,3 +634,27 @@ Focus: Conversational follow-ups on `part1/conversational-followups` from `c7559
 - Documented reference handling in `docs/end-to-end-integration.md` and
   `docs/answer-generation.md`. Unknown names, ambiguous references and cache
   loss can require clarification. Next, check more aliases and comparisons.
+
+## Week 4 (update) - 2026-12-16 - Ashutosh (Part 2)
+
+Completed:
+- PR #9: merged `main` and resolved the `PROGRESS.md` conflict raised by Akhil and Krishna,
+  keeping every entry unchanged in date order. 247 tests pass. Approved by Akhil and merged.
+- Reviewed and approved PR #16 (Krishna, stop words in hybrid ranking): 240 tests pass.
+- PR #17 (Krishna, generation evaluation): updating the branch from `main` kept main's version of
+  `scripts/evaluate_generation.py` and dropped the new `run()` and per-question error handling,
+  so 6 tests failed. Restored the branch's version with main's only change (the shared
+  `SentenceBaseline` in `paperpilot.core.baseline`): 253 tests pass.
+- Checked `main` after Part 1's end-to-end integration (PR #18): 247 tests pass and the Part 2
+  application files are unchanged; the AI core plugs in through the existing `CoreBackend`.
+
+Obstacles:
+- `docs/requirements_gap.md` now lists S1–S14 (workspace, comparison table, dashboard, export,
+  access control and more) as specification requirements, reversing the 2026-12-01 decision.
+  Most are Part 2 features; the source document and owners need agreeing at the next sync.
+
+Links: PR #9, PR #16, PR #17, PR #18
+
+Next:
+- Agree the S1–S14 scope at the sync.
+- Paper upload; section navigator for repeated and empty headings; sentence-level quote check.
