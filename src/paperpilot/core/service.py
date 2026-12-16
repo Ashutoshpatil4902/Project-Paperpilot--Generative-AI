@@ -4,8 +4,9 @@ from collections.abc import Iterable
 from functools import lru_cache
 
 from ..app import errors
+from .conversation import Conversation, Unresolved
 from .documents import Document
-from .generation import InvalidCitation, InvalidOutput, Model, generate
+from .generation import InvalidCitation, InvalidOutput, Model, clarification, generate
 from .provider import ProviderUnavailable
 from .retrieval import Scope
 from .retrieval.hybrid import Hybrid
@@ -18,6 +19,7 @@ class AnswerService:
     def __init__(self, documents: Iterable[Document], *, workspace_id: str,
                  encoder: Encoder, model: Model):
         self._model = model
+        self._conversation = Conversation()
         self._docs = {}
         for doc in documents:
             if doc.doc_id in self._docs:
@@ -40,11 +42,19 @@ class AnswerService:
         return self._docs[doc_id].to_paper()
 
     def answer(self, question, doc_id, history):
-        # The current wire history carries no version pin. Never use it as evidence.
         doc = self._docs[doc_id]
+        if not isinstance(question, str) or not question.strip() or len(question) > 2000:
+            raise ValueError("Invalid question length")
+        try:
+            follow_up = self._conversation.resolve(doc, question, history)
+        except Unresolved:
+            return clarification(doc)
         index, scope = self._index(doc_id)
         try:
-            return generate(doc, index, scope, question, self._model)
+            record = generate(doc, index, scope, follow_up.question if follow_up else question,
+                              self._model, follow_up=follow_up)
+            self._conversation.remember(doc, record)
+            return record
         except InvalidCitation:
             raise errors.InvalidCitation() from None
         except InvalidOutput:
