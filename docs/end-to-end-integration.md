@@ -47,7 +47,9 @@ For example, after a citation naming BERT, “How accurate was it?” retrieves
 “What accuracy did BERT achieve?” The generator sees only freshly retrieved
 sentences matching the subject and requested property. Its citations undergo
 the same exact checks as a first turn. This heuristic can miss aliases and
-comparisons. Missing, ambiguous or evicted topics require clarification.
+comparisons. The first question of a session is always searched as written, because
+"this model" can mean the paper's own. After that, missing, ambiguous or evicted
+topics require clarification.
 Restarting the service clears this cache. Stored turns remain readable.
 Session selection is enforced by Part 2, which passes no session ID to Part 1.
 The deterministic selector handles common method questions and accuracy wording.

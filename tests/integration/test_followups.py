@@ -59,6 +59,19 @@ def test_followup_retrieves_new_evidence_and_preserves_evaluation_mapping():
     assert pred["unknown_citations"] == 0
 
 
+@pytest.mark.parametrize("question", [
+    "How many datasets are used to train this model?",
+    "How many datasets do they list before training on them?",
+])
+def test_first_question_with_a_pronoun_is_searched(question):
+    text = "We train on three datasets and list the datasets used."
+    service = make_service(paper(method=text))
+    record = service.answer(question, "p", [])
+    assert record["status"] == "supported" and record["answer"] == text
+    # The same wording stays a reference once the session has an unresolvable turn.
+    assert service.answer(question, "p", [turn(record)])["status"] == "not_in_paper"
+
+
 def test_only_latest_id_is_used_never_transcript_content():
     doc = paper()
     service = make_service(doc)
