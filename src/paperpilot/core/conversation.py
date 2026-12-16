@@ -63,6 +63,9 @@ class Conversation:
         """Return None for a standalone question. Raise on unsafe or unclear references."""
         if not _REFERENCE.search(question) or names(question):
             return None
+        if history == []:
+            # First turn: "this model" can mean the paper's own. Search it normally.
+            return None
         if not isinstance(history, list) or not history or not isinstance(history[-1], dict):
             raise Unresolved()
         previous = history[-1].get("answer")
