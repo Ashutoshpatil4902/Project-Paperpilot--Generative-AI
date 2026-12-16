@@ -349,6 +349,35 @@ Next:
 - Whole-paper and BM25 baseline runs on the development split once Part 1's generator is ready
   (week 4 deliverable).
 
+## Week 3 (update) - 2026-12-10 - Ashutosh (Part 2)
+
+Completed:
+- PR #7 (web interface) reviewed and approved by Krishna and merged into `main`.
+- Reviewed PR #8 (Part 3 held-out split, metrics, regression set, citation audit). It was merged
+  into PR #2's branch without a review, so I checked it before re-approving #2:
+  - `pytest -q`: 75 passed on the PR #8 branch.
+  - `scripts/make_heldout_split.py --check` (1,451 / 150 / 1,169) and
+    `scripts/make_regression_set.py --check` (20 questions, none in the held-out split): both OK.
+  - The vendored QASPER evaluator is byte-identical to allenai/qasper-led-baseline at the cited
+    commit; the metrics wrapper drops unknown paragraph IDs, so invented citations score nothing.
+- Requested changes on PR #2: no self-merging into a branch under review, remove the AI tool tag
+  from PR #8's description, and list the PR #8 content in PR #2's description.
+- PR #5 (Part 1): Krishna pushed the fixes from my review onto Akhil's branch; waiting for Akhil
+  to confirm the changes before I re-approve.
+
+Review feedback received:
+- From Krishna on PR #7: the Retry button removes the last message on screen, which can be the
+  wrong one (`frontend/app.js`). Accepted; fix planned for the next Part 2 push.
+
+Correction:
+- The week 3 entry (2026-12-09) should link PR #7, not PR #6, for the web interface.
+
+Links: PR #2, PR #5, PR #7 (merged), PR #8
+
+Next:
+- Fix the Retry button, then paper upload.
+- Re-approve PR #2 and PR #5 once the requested changes are in.
+
 ## Week 4 - 2026-12-15 - Akhil Nair (Part 1: AI Core)
 
 Focus: Shared document and answer interfaces after PR #5.
