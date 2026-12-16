@@ -1,29 +1,29 @@
 {
   "split": "validation",
-  "dataset_fingerprint": "ababcf9e3102cb4e",
+  "dataset_fingerprint": "2e740e490c873e61",
   "provider": "SentenceBaseline",
   "papers": 281,
   "metrics": {
-    "Answer F1": 0.1328653023269709,
+    "Answer F1": 0.13630373179200628,
     "Answer F1 by type": {
-      "extractive": 0.11548316092637849,
-      "abstractive": 0.10051237091006623,
+      "extractive": 0.11595540824987602,
+      "abstractive": 0.1012488040188303,
       "boolean": 0.0,
-      "none": 0.45098039215686275
+      "none": 0.4803921568627451
     },
-    "Evidence F1": 0.18941902849993972,
+    "Evidence F1": 0.19643158476622735,
     "Missing predictions": 0,
     "Questions": 1005,
-    "Evidence precision": 0.21293532338308457,
-    "Evidence recall": 0.18231623948041858,
+    "Evidence precision": 0.21890547263681592,
+    "Evidence recall": 0.18941408359318807,
     "Yes/no accuracy": 0.0,
     "Yes/no questions": 129,
-    "Unanswerable precision": 0.07272727272727272,
-    "Unanswerable recall": 0.3333333333333333,
+    "Unanswerable precision": 0.07903780068728522,
+    "Unanswerable recall": 0.38333333333333336,
     "Unknown citations dropped": 0,
     "Status counts": {
-      "supported": 730,
-      "not_in_paper": 275
+      "supported": 714,
+      "not_in_paper": 291
     },
     "Latency ms": null,
     "Tokens in": null,

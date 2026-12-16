@@ -104,7 +104,8 @@ async function ask(question) {
   if (!state.sessionId) { await newSession(); if (!state.sessionId) return; }
   const messages = $("messages");
   messages.querySelector(".empty")?.remove();
-  messages.appendChild(el("div", "msg user", question));
+  const userMsg = el("div", "msg user", question);
+  messages.appendChild(userMsg);
   const pending = el("div", "msg pending", "Searching the paper…");
   messages.appendChild(pending);
   messages.scrollTop = messages.scrollHeight;
@@ -117,7 +118,13 @@ async function ask(question) {
   } catch (e) {
     // A failed request never shows a partial answer: only the error and a retry.
     pending.remove();
-    showError(e, () => { messages.lastElementChild?.remove(); ask(question); });
+    // Retry removes this question's own bubble (not whatever is last on screen) and asks again.
+    // While another question is running, Retry does nothing and keeps the error visible.
+    showError(e, () => {
+      if (state.busy) return false;
+      userMsg.remove();
+      return ask(question);
+    });
   } finally {
     setBusy(false);
     messages.scrollTop = messages.scrollHeight;
@@ -177,7 +184,7 @@ function showError(err, retry) {
   const box = el("div", "msg error", err.message);
   if (err.retryable && retry) {
     const b = el("button", "retry", "Retry");
-    b.onclick = () => { box.remove(); retry(); };
+    b.onclick = () => { if (retry() !== false) box.remove(); };
     box.appendChild(b);
   }
   $("messages").querySelector(".empty")?.remove();
