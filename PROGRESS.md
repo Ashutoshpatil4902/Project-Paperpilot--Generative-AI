@@ -607,3 +607,20 @@ Focus: Stop words in hybrid retrieval on `part3/hybrid-candidate-depth`, found w
   No held-out data was used.
 - Next: `scripts/evaluate_generation.py` stops on the first rejected citation. Record failures
   per question before running it with a local model.
+
+## Week 4 (update) - 2026-12-16 - Krishna (Part 3)
+
+Focus: Whole-paper and BM25 baselines on `part3/development-baselines`, based on PRs #16 and #17.
+
+- Added `src/paperpilot/evaluation/baselines.py` and `--system hybrid|bm25|whole-paper` in
+  `scripts/evaluate_generation.py`. The systems share the generator, prompts and citation
+  checks. Tokens and latency are recorded per question when a local model is used.
+- Added `scripts/compare_systems.py` for paired differences with bootstrap intervals over papers.
+- Pipeline check with the offline sentence selector on 1,005 validation questions (no LLM):
+  Answer F1 / evidence F1 were 0.1363 / 0.1964 for hybrid, 0.1301 / 0.1845 for BM25 and
+  0.1262 / 0.1724 for whole-paper. The 95% intervals for hybrid minus BM25 include zero.
+  Offline pytest passed all 259 tests. No held-out data was used.
+- Reviewed PR #19: 69 standalone development questions are refused before retrieval, 57 of them
+  answerable. Restored three progress entries dropped in a merge on PR #16.
+- Open: the same comparison with a live local model. The model choice needs team agreement.
+  See `docs/baselines.md`.
