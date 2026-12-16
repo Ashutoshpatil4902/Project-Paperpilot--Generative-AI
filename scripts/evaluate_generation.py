@@ -1,12 +1,21 @@
-"""Development only. Requires the Part 3 evaluation package from PR #2."""
+"""Development only. Saves predictions as they are produced and scores them at the end.
+
+A rejected or timed-out answer is logged and scored as a missing prediction (zero),
+never as a refusal. An unavailable provider or a rejected key still stops the run.
+"""
 
 import argparse
 import json
+import sys
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
 
+from paperpilot.app import errors
 from paperpilot.app.answer_backend import CoreBackend, check_citations
+from paperpilot.core.baseline import SentenceBaseline
 from paperpilot.core.dataset import load_qasper
 from paperpilot.core.documents import from_qasper
-from paperpilot.core.baseline import SentenceBaseline
 from paperpilot.core.provider import LocalChat
 from paperpilot.core.retrieval.semantic import load_encoder
 from paperpilot.core.service import AnswerService
@@ -14,33 +23,67 @@ from paperpilot.evaluation.gold import to_official_paper
 from paperpilot.evaluation.metrics import evaluate, from_answer_record
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=("train", "validation"), default="validation")
-    parser.add_argument("--local-llm", action="store_true")
-    args = parser.parse_args()
-    model = LocalChat.from_env() if args.local_llm else SentenceBaseline()
-    encoder = load_encoder()
-    rows = load_qasper(args.split)
-    gold, predictions, seen = {}, [], set()
+# One bad reply says nothing about the next question. Other errors end the run.
+PER_QUESTION = (errors.MalformedOutput, errors.InvalidCitation,
+                errors.BackendTimeout, errors.RateLimited)
+
+
+
+def run(rows, model, encoder, predictions_file, failures_file):
+    """Return gold, predictions and failure counts. Each line is flushed at once."""
+    gold, predictions, failures, seen = {}, [], Counter(), set()
+
+    def save(file, item):
+        file.write(json.dumps(item) + "\n")
+        file.flush()
+
     for row in rows:
         doc = from_qasper(row)
         service = AnswerService([doc], workspace_id="development", encoder=encoder, model=model)
         backend = CoreBackend(module=service)
         paper = backend.get_paper(doc.doc_id)
         paragraphs = doc.paragraph_lookup()
+        gold[doc.doc_id] = to_official_paper(row)
         qas = row["qas"]
         for qid, question in zip(qas["question_id"], qas["question"], strict=True):
             if not qid or qid in seen:
                 raise ValueError("Missing or repeated question ID")
             seen.add(qid)
-            record = backend.answer(question, doc.doc_id, [])
-            check_citations(record, paper)
+            try:
+                record = backend.answer(question, doc.doc_id, [])
+                check_citations(record, paper)
+            except PER_QUESTION as exc:
+                failures[exc.code] += 1
+                save(failures_file, {"question_id": qid, "error": exc.code})
+                continue
             copy = dict(record.model_dump(), question_id=qid)
             predictions.append(from_answer_record(copy, paragraphs))
-        gold[doc.doc_id] = to_official_paper(row)
+            save(predictions_file, predictions[-1])
+    return gold, predictions, failures
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--split", choices=("train", "validation"), default="validation")
+    parser.add_argument("--local-llm", action="store_true")
+    parser.add_argument("--predictions", type=Path,
+                        help="New JSONL file. Contains paper text, so keep it out of Git. "
+                             "Default: a timestamped file in results/raw/")
+    args = parser.parse_args()
+    model = LocalChat.from_env() if args.local_llm else SentenceBaseline()
+    encoder = load_encoder()
+    rows = load_qasper(args.split)
+    name = f"generation_{args.split}_{datetime.now():%Y%m%d-%H%M%S}.jsonl"
+    path = args.predictions or Path(__file__).resolve().parents[1] / "results" / "raw" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    print(f"Saving predictions to {path}", file=sys.stderr)
+    # Mode x refuses to overwrite the predictions of an earlier run.
+    with (open(path, "x", encoding="utf-8") as predictions_file,
+          open(path.with_suffix(".failures.jsonl"), "x", encoding="utf-8") as failures_file):
+        gold, predictions, failures = run(rows, model, encoder, predictions_file, failures_file)
     print(json.dumps({"split": args.split, "dataset_fingerprint": rows._fingerprint,
                       "provider": type(model).__name__, "papers": len(gold),
+                      "failed_questions": failures.total(), "failures": dict(failures),
                       "metrics": evaluate(gold, predictions)}, indent=2))
 
 
