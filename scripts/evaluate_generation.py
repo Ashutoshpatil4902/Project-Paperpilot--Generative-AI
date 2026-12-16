@@ -15,44 +15,23 @@ from paperpilot.app import errors
 from paperpilot.app.answer_backend import CoreBackend, check_citations
 from paperpilot.core.dataset import load_qasper
 from paperpilot.core.documents import from_qasper
-from paperpilot.core.generation import VERIFY
+from paperpilot.core.baseline import SentenceBaseline
 from paperpilot.core.provider import LocalChat
-from paperpilot.core.retrieval.bm25 import tokenize
 from paperpilot.core.retrieval.semantic import load_encoder
 from paperpilot.core.service import AnswerService
 from paperpilot.evaluation.gold import to_official_paper
 from paperpilot.evaluation.metrics import evaluate, from_answer_record
 
 
-# One bad reply says nothing about the next question. Other errors end the run.
-PER_QUESTION = (errors.MalformedOutput, errors.InvalidCitation,
-                errors.BackendTimeout, errors.RateLimited)
-
-
-class SentenceBaseline:
-    """Diagnostic sentence selection only. Word overlap does not establish entailment."""
-
-    def complete(self, instruction, data):
-        if instruction == VERIFY:
-            return {"verified": data["answer"] in data["sentences"].values()}
-        words = {w for w in tokenize(data["question"]) if len(w) > 3}
-        matches = [(len(words.intersection(tokenize(text))), key, text)
-                   for key, text in data["sentences"].items() if len(text) <= 1500]
-        if not matches or max(matches)[0] < 2:
-            return dict(answer_type="unanswerable", status="not_in_paper", answer="", citations=[])
-        _, key, text = max(matches, key=lambda match: match[0])
-        return dict(answer_type="extractive", status="supported", answer=text,
-                    citations=[{"id": key, "quote": text}])
-
-
-def run(rows, model, encoder, predictions_file, failures_file):
-    """Return gold, predictions and failure counts. Each line is flushed at once."""
-    gold, predictions, failures, seen = {}, [], Counter(), set()
-
-    def save(file, item):
-        file.write(json.dumps(item) + "\n")
-        file.flush()
-
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--split", choices=("train", "validation"), default="validation")
+    parser.add_argument("--local-llm", action="store_true")
+    args = parser.parse_args()
+    model = LocalChat.from_env() if args.local_llm else SentenceBaseline()
+    encoder = load_encoder()
+    rows = load_qasper(args.split)
+    gold, predictions, seen = {}, [], set()
     for row in rows:
         doc = from_qasper(row)
         service = AnswerService([doc], workspace_id="development", encoder=encoder, model=model)
