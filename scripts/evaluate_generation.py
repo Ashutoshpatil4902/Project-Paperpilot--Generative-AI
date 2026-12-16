@@ -13,9 +13,9 @@ from pathlib import Path
 
 from paperpilot.app import errors
 from paperpilot.app.answer_backend import CoreBackend, check_citations
+from paperpilot.core.baseline import SentenceBaseline
 from paperpilot.core.dataset import load_qasper
 from paperpilot.core.documents import from_qasper
-from paperpilot.core.baseline import SentenceBaseline
 from paperpilot.core.provider import LocalChat
 from paperpilot.core.retrieval.semantic import load_encoder
 from paperpilot.core.service import AnswerService
@@ -23,15 +23,20 @@ from paperpilot.evaluation.gold import to_official_paper
 from paperpilot.evaluation.metrics import evaluate, from_answer_record
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", choices=("train", "validation"), default="validation")
-    parser.add_argument("--local-llm", action="store_true")
-    args = parser.parse_args()
-    model = LocalChat.from_env() if args.local_llm else SentenceBaseline()
-    encoder = load_encoder()
-    rows = load_qasper(args.split)
-    gold, predictions, seen = {}, [], set()
+# One bad reply says nothing about the next question. Other errors end the run.
+PER_QUESTION = (errors.MalformedOutput, errors.InvalidCitation,
+                errors.BackendTimeout, errors.RateLimited)
+
+
+
+def run(rows, model, encoder, predictions_file, failures_file):
+    """Return gold, predictions and failure counts. Each line is flushed at once."""
+    gold, predictions, failures, seen = {}, [], Counter(), set()
+
+    def save(file, item):
+        file.write(json.dumps(item) + "\n")
+        file.flush()
+
     for row in rows:
         doc = from_qasper(row)
         service = AnswerService([doc], workspace_id="development", encoder=encoder, model=model)
