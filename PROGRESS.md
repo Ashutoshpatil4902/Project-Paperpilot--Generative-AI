@@ -620,3 +620,17 @@ Focus: Akhil's review of PR #16 on `part3/hybrid-candidate-depth`.
   (was 0.4098). The sentence baseline scores did not change. No development question consists
   only of stop words. No held-out data was used.
 - Restored three progress entries that a merge from `main` had dropped from this branch.
+
+## Week 4 (update) - 2026-12-16 - Akhil Nair (Part 1: AI Core)
+
+Focus: Conversational follow-ups on `part1/conversational-followups` from `c755975` (PR #18).
+
+- Added bounded, version-aware topic lookup in `core/conversation.py` and
+  `core/service.py`. Updated `generation.py` and `baseline.py` to retrieve fresh
+  evidence for follow-ups without sending previous answer text to the model.
+- Eight tests in `tests/integration/test_followups.py` passed. Full offline suite
+  passed 255 tests. A cached Model2Vec smoke test retrieved a separate BERT
+  accuracy citation on a synthetic paper with a competing SVM result.
+- Documented reference handling in `docs/end-to-end-integration.md` and
+  `docs/answer-generation.md`. Unknown names, ambiguous references and cache
+  loss can require clarification. Next, check more aliases and comparisons.

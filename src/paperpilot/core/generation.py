@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from .conversation import FollowUp
 from .documents import Document
 from .evidence import EvidenceLocator, locate, reconstruct, to_api_evidence, validate_quote
 from .retrieval import Retriever, Scope
@@ -86,7 +87,15 @@ def _context(doc: Document, index: Retriever, scope: Scope, query: str):
     return spans, sentences
 
 
-def generate(doc: Document, index: Retriever, scope: Scope, question: str, model: Model) -> dict:
+def clarification(doc: Document) -> dict:
+    return dict(question_id=f"user-{uuid4().hex}", doc_id=doc.doc_id,
+                answer_type="unanswerable", status="not_in_paper", evidence=[],
+                answer="Which method or result do you mean?",
+                clarifications=["Please name the method and the property you want to check."])
+
+
+def generate(doc: Document, index: Retriever, scope: Scope, question: str, model: Model,
+             *, follow_up: FollowUp | None = None) -> dict:
     if not question.strip() or len(question) > 2000:
         raise ValueError("Invalid question length")
     base = {"question_id": f"user-{uuid4().hex}", "doc_id": doc.doc_id}
@@ -94,6 +103,9 @@ def generate(doc: Document, index: Retriever, scope: Scope, question: str, model
                    answer="The retrieved evidence is insufficient to answer this question.",
                    clarifications=["Can you specify a method, result or section?"])
     spans, sentences = _context(doc, index, scope, question)
+    if follow_up is not None:
+        sentences = {key: text for key, text in sentences.items() if follow_up.accepts(text)}
+        spans = {key: spans[key] for key in sentences}
     if not spans:
         return refusal
     raw = model.complete(GENERATE, {"question": question, "sentences": sentences})
