@@ -69,9 +69,10 @@ def check_citations(record: AnswerRecord, paper: Paper) -> None:
 
     An evidence item is valid only if its paragraph exists in the paper, its section
     label matches that paragraph's section, its sentence ids are in range, sorted,
-    unique and consecutive, and the quote is exact text from those cited sentences
-    (whitespace differences are ignored). An item without sentence ids is checked
-    against the whole paragraph.
+    unique and consecutive, the quote is exact text from those cited sentences
+    (whitespace differences are ignored), and the quote needs every cited sentence:
+    it must not fit without the first or the last one. An item without sentence ids
+    is checked against the whole paragraph.
     """
     paragraphs = {
         para.paragraph_id: (section.name, para.sentences)
@@ -96,9 +97,17 @@ def check_citations(record: AnswerRecord, paper: Paper) -> None:
                 f"The answer cited sentences in {where} that are not in order or not next to each other."
             )
         cited = [sentences[i] for i in ids] if ids else sentences
-        if _normalize(item.quote) not in _normalize(" ".join(cited)):
+        quote = _normalize(item.quote)
+        if quote not in _normalize(" ".join(cited)):
             where_text = f"the cited sentences of {where}" if ids else where
             raise errors.InvalidCitation(f"The answer quoted text that is not in {where_text}.")
+        # The ids must match what the quote covers: if the quote still fits without the
+        # first or the last cited sentence, the answer cited (and would highlight) too much.
+        if len(ids) > 1 and (quote in _normalize(" ".join(cited[1:]))
+                             or quote in _normalize(" ".join(cited[:-1]))):
+            raise errors.InvalidCitation(
+                f"The answer cited more sentences in {where} than its quote covers."
+            )
 
 
 def _tokens(text: str) -> set[str]:
