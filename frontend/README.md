@@ -15,7 +15,9 @@ FastAPI backend at `/`, so there is no separate build step.
 - **Chat panel:** each answer shows a status badge, **Supported**, **Inferred** or **Not in paper**.
 - **Evidence panel:** each quote with its section, paragraph and sentence ids. Clicking a quote
   opens the section text with the cited sentences highlighted.
-- **Section navigator:** lists every section; clicking one shows its text.
+- **Section navigator:** lists every section; clicking one shows its text. Sections are found by
+  position, so repeated headings get a number ("Introduction (2)") and a section without a
+  heading shows as "Untitled section N".
 - **Clarification:** when the paper does not answer, suggested questions appear as buttons.
 - **Errors:** the server's plain message is shown; a **Retry** button appears only for retryable
   errors. A failed request never shows a partial answer.

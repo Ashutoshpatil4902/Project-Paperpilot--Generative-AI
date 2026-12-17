@@ -58,9 +58,10 @@ async function selectPaper(docId) {
   } catch (e) { showError(e, () => selectPaper(docId)); return; }
   $("paper-abstract").textContent = state.paper.abstract;
   const nav = $("section-nav");
-  nav.replaceChildren(...state.paper.sections.map((s) => {
-    const b = el("button", null, s.name);
-    b.onclick = () => showSection(s.name);
+  const labels = sectionLabels(state.paper.sections);
+  nav.replaceChildren(...state.paper.sections.map((s, i) => {
+    const b = el("button", null, labels[i]);
+    b.onclick = () => showSection(i);
     return b;
   }));
   await newSession();
@@ -76,11 +77,27 @@ async function newSession() {
   } catch (e) { showError(e, newSession); }
 }
 
-function showSection(name, highlights = []) {
-  const section = state.paper.sections.find((s) => s.name === name);
+// Sections are found by position, not by name: a paper can repeat a heading
+// ("Introduction" twice) or have a section with no heading at all.
+function sectionLabels(sections) {
+  const seen = {};
+  return sections.map((s, i) => {
+    const name = s.name.trim() || `Untitled section ${i + 1}`;
+    seen[name] = (seen[name] || 0) + 1;
+    return seen[name] > 1 ? `${name} (${seen[name]})` : name;
+  });
+}
+
+// Index of the section that holds a paragraph, or -1 if the paper does not have it.
+function sectionOf(paragraphId) {
+  return state.paper.sections.findIndex((s) => s.paragraphs.some((p) => p.paragraph_id === paragraphId));
+}
+
+function showSection(index, highlights = []) {
+  const section = state.paper.sections[index];
   if (!section) return;
-  for (const b of $("section-nav").children) b.classList.toggle("active", b.textContent === name);
-  $("reader-title").textContent = "Section: " + name;
+  [...$("section-nav").children].forEach((b, i) => b.classList.toggle("active", i === index));
+  $("reader-title").textContent = "Section: " + sectionLabels(state.paper.sections)[index];
   const reader = $("reader");
   reader.replaceChildren();
   let first = null;
@@ -167,11 +184,16 @@ function selectAnswer(box, record) {
   for (const item of record.evidence) {
     const q = el("div", "quote" + (record.status === "inferred" ? " inferred" : ""), "“" + item.quote + "”");
     q.appendChild(el("span", "where", `${item.section} · ${item.paragraph_id} · sentence ${item.sentence_ids.join(", ")}`));
-    q.onclick = () => showSection(item.section, record.evidence.filter((e) => e.section === item.section));
+    q.onclick = () => showEvidenceSection(record, item);
     ev.appendChild(q);
   }
-  const first = record.evidence[0];
-  showSection(first.section, record.evidence.filter((e) => e.section === first.section));
+  showEvidenceSection(record, record.evidence[0]);
+}
+
+// Opens the section that holds this evidence and highlights every cited sentence in it.
+function showEvidenceSection(record, item) {
+  const index = sectionOf(item.paragraph_id);
+  showSection(index, record.evidence.filter((e) => sectionOf(e.paragraph_id) === index));
 }
 
 function clearEvidence() {

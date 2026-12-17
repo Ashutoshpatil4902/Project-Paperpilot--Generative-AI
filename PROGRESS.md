@@ -621,6 +621,44 @@ Focus: Akhil's review of PR #16 on `part3/hybrid-candidate-depth`.
   only of stop words. No held-out data was used.
 - Restored three progress entries that a merge from `main` had dropped from this branch.
 
+## Week 4 (update) - 2026-12-16 - Akhil Nair (Part 1: AI Core)
+
+Focus: Conversational follow-ups on `part1/conversational-followups` from `c755975` (PR #18).
+
+- Added bounded, version-aware topic lookup in `core/conversation.py` and
+  `core/service.py`. Updated `generation.py` and `baseline.py` to retrieve fresh
+  evidence for follow-ups without sending previous answer text to the model.
+- Eight tests in `tests/integration/test_followups.py` passed. Full offline suite
+  passed 255 tests. A cached Model2Vec smoke test retrieved a separate BERT
+  accuracy citation on a synthetic paper with a competing SVM result.
+- Documented reference handling in `docs/end-to-end-integration.md` and
+  `docs/answer-generation.md`. Unknown names, ambiguous references and cache
+  loss can require clarification. Next, check more aliases and comparisons.
+
+## Week 4 (update) - 2026-12-16 - Ashutosh (Part 2)
+
+Completed:
+- PR #9: merged `main` and resolved the `PROGRESS.md` conflict raised by Akhil and Krishna,
+  keeping every entry unchanged in date order. 247 tests pass. Approved by Akhil and merged.
+- Reviewed and approved PR #16 (Krishna, stop words in hybrid ranking): 240 tests pass.
+- PR #17 (Krishna, generation evaluation): updating the branch from `main` kept main's version of
+  `scripts/evaluate_generation.py` and dropped the new `run()` and per-question error handling,
+  so 6 tests failed. Restored the branch's version with main's only change (the shared
+  `SentenceBaseline` in `paperpilot.core.baseline`): 253 tests pass.
+- Checked `main` after Part 1's end-to-end integration (PR #18): 247 tests pass and the Part 2
+  application files are unchanged; the AI core plugs in through the existing `CoreBackend`.
+
+Obstacles:
+- `docs/requirements_gap.md` now lists S1–S14 (workspace, comparison table, dashboard, export,
+  access control and more) as specification requirements, reversing the 2026-12-01 decision.
+  Most are Part 2 features; the source document and owners need agreeing at the next sync.
+
+Links: PR #9, PR #16, PR #17, PR #18
+
+Next:
+- Agree the S1–S14 scope at the sync.
+- Paper upload; section navigator for repeated and empty headings; sentence-level quote check.
+
 ## Week 4 (update) - 2026-12-16 - Krishna (Part 3)
 
 Focus: Whole-paper and BM25 baselines on `part3/development-baselines`, based on PRs #16 and #17.
@@ -637,6 +675,36 @@ Focus: Whole-paper and BM25 baselines on `part3/development-baselines`, based on
   answerable. Restored three progress entries dropped in a merge on PR #16.
 - Open: the same comparison with a live local model. The model choice needs team agreement.
   See `docs/baselines.md`.
+
+## Week 4 (update) - 2026-12-17 - Ashutosh (Part 2)
+
+Completed:
+- Citation check now works at sentence level (`answer_backend.check_citations`): sentence ids
+  must be sorted, unique and consecutive, and the quote must come from the cited sentences, not
+  just anywhere in the paragraph. Evidence without sentence ids is still checked against the whole
+  paragraph. Gap reported by Akhil in `docs/interfaces.md` (PR #10). Strengthens N4.
+- Section navigator finds sections by position instead of by name, so papers with a repeated
+  heading or a section without a heading work. Evidence opens the section that holds its
+  paragraph. Repeated headings are numbered ("Introduction (2)") and empty ones show as
+  "Untitled section N". Found while reviewing PR #11.
+- Reviewed, approved and merged PR #19 (Akhil, conversational follow-ups) after the PROGRESS
+  conflict with `main` was resolved.
+
+Experiments and results:
+- `pytest -q`: 276 passed. 6 new citation tests; on the old check, 3 of them (wrong sentence id,
+  sentence ids out of order, repeated sentence id) were accepted with HTTP 200.
+- Browser check with Playwright on a test paper with two "Introduction" sections and one section
+  without a heading: before the fix the second "Introduction" button opened the first one and an
+  answer citing it showed no highlight; after the fix each button opens its own section and the
+  cited sentence is highlighted. No JavaScript errors.
+
+Obstacles:
+- The S1–S14 scope in `docs/requirements_gap.md` still needs a team decision and owners.
+
+Links: PR #10, PR #11, PR #19, branch `part2/citation-and-section-fixes`
+
+Next:
+- Paper upload (mandatory, U1 in the proposal).
 
 ## Week 4 (update) - 2026-12-17 - Krishna (Part 3)
 
