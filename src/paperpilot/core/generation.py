@@ -5,6 +5,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from .conversation import FollowUp
 from .documents import Document
 from .evidence import EvidenceLocator, locate, reconstruct, to_api_evidence, validate_quote
 from .retrieval import Retriever, Scope

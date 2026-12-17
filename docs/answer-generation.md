@@ -17,7 +17,8 @@ record = backend.answer(question, doc_id, [])
 
 The existing automatic core import still expects `paperpilot_core`. This example uses explicit
 injection. Only supply authorized documents. Changing the workspace or versions requires a
-new service. Prior turns lack trusted version pins, so the service ignores history for now.
+new service. [Follow-ups](end-to-end-integration.md#follow-ups) use a short topic
+from the current service's verified sources. The transcript stays out of the prompt.
 
 ## Local generation
 
@@ -59,9 +60,10 @@ question outside the sample as missing.
 
 The [offline baseline](../results/generation_sentence_baseline.json) selects the sentence
 with the most distinct question tokens longer than three characters, requiring two
-matches. Its second check tests copying only. It cannot generate yes/no answers or
+matches. Scientific names count as words, and "What method did they use?" selects a
+sentence that names a method. Its second check tests copying only. It cannot generate yes/no answers or
 paraphrases. All 1,005 validation questions were scored using PR #2 at c2dd9ad.
-There were 714 sentence selections and 291 abstentions. Answer F1 was 0.1363,
-evidence F1 was 0.1964 and yes/no accuracy was zero. No predictions were missing
+There were 728 sentence selections and 277 abstentions. Answer F1 was 0.1351,
+evidence F1 was 0.1970 and yes/no accuracy was zero. No predictions were missing
 and no unknown citations were dropped. These results establish a diagnostic baseline.
 Live model quality remains unmeasured.

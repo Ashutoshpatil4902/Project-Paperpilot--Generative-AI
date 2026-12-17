@@ -4,6 +4,7 @@ from collections.abc import Iterable
 from functools import lru_cache
 
 from ..app import errors
+from .conversation import Conversation, Unresolved
 from .documents import Document
 from .generation import InvalidCitation, InvalidOutput, Model, _context, generate
 from .provider import ProviderUnavailable
@@ -43,8 +44,13 @@ class AnswerService:
         return self._docs[doc_id].to_paper()
 
     def answer(self, question, doc_id, history):
-        # The current wire history carries no version pin. Never use it as evidence.
         doc = self._docs[doc_id]
+        if not isinstance(question, str) or not question.strip() or len(question) > 2000:
+            raise ValueError("Invalid question length")
+        try:
+            follow_up = self._conversation.resolve(doc, question, history)
+        except Unresolved:
+            return clarification(doc)
         index, scope = self._index(doc_id)
         try:
             return generate(doc, index, scope, question, self._model,
