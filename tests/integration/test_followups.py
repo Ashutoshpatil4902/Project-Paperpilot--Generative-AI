@@ -109,6 +109,26 @@ def test_mixed_subjects_cannot_supply_a_different_models_score():
     assert service.answer(FOLLOW, "p", [turn(first)])["status"] == "not_in_paper"
 
 
+@pytest.mark.parametrize("method,score,question", [
+    ("They used BERT BIBREF12.", SCORE, FOLLOW),
+    ("They used BERT.", "BERT BIBREF12 reached 94% accuracy (TABREF3, INLINEFORM0).", FOLLOW),
+    ("They used BERT.", "BERT reached a 94% F1-score.", "What was its score?"),
+])
+def test_placeholders_and_metrics_are_not_subjects(method, score, question):
+    service = make_service(paper(method=method, score=score))
+    first = service.answer(METHOD, "p", [])
+    assert first["answer"] == method
+    assert service.answer(question, "p", [turn(first)])["answer"] == score
+
+
+def test_placeholder_alone_is_never_a_topic():
+    service = make_service(paper(method="The method used follows BIBREF12."))
+    first = service.answer("Which method used follows earlier work?", "p", [])
+    assert first["status"] == "supported"
+    assert service.answer(FOLLOW, "p", [turn(first)])["clarifications"] == [
+        "Please name the method and the property you want to check."]
+
+
 def test_multiword_method_and_third_turn():
     service = make_service(paper(method="The method was logistic regression.",
                                  score="Logistic regression reached 77% accuracy with high precision."))
