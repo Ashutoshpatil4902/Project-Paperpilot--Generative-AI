@@ -6,7 +6,7 @@ from functools import lru_cache
 from ..app import errors
 from .conversation import Conversation, Unresolved
 from .documents import Document
-from .generation import InvalidCitation, InvalidOutput, Model, _context, generate
+from .generation import InvalidCitation, InvalidOutput, Model, _context, clarification, generate
 from .provider import ProviderUnavailable
 from .retrieval import Scope
 from .retrieval.hybrid import Hybrid
@@ -22,6 +22,7 @@ class AnswerService:
         self._model = model
         self._context = context
         build_index = build_index or (lambda doc, scope: Hybrid(doc, scope=scope, encoder=encoder))
+        self._conversation = Conversation()
         self._docs = {}
         for doc in documents:
             if doc.doc_id in self._docs:
@@ -53,8 +54,10 @@ class AnswerService:
             return clarification(doc)
         index, scope = self._index(doc_id)
         try:
-            return generate(doc, index, scope, question, self._model,
-                            context=self._context)
+            record = generate(doc, index, scope, follow_up.question if follow_up else question,
+                              self._model, follow_up=follow_up, context=self._context)
+            self._conversation.remember(doc, record)
+            return record
         except InvalidCitation:
             raise errors.InvalidCitation() from None
         except InvalidOutput:
