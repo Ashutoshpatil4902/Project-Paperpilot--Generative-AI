@@ -12,6 +12,8 @@ from .evidence import reconstruct, resolve_api_evidence
 _NAME = re.compile(r"(?<![\w-])[A-Za-z][A-Za-z0-9-]{1,39}(?![\w-])")
 _METHODS = re.compile(r"\b(?:random forests?|logistic regression|linear regression|"
                       r"support vector machines?|neural networks?|transformers?)\b", re.I)
+# QASPER replaces citations, figures and formulas with tokens that look like names.
+_NOT_NAMES = re.compile(r"(?:(?:BIB|TAB|FIG|SEC|EQ)REF|INLINEFORM|DISPLAYFORM)\d+|F1-.*", re.I)
 _REFERENCE = re.compile(r"\b(?:it|its|itself|them|the former|the latter)\b"
                         r"|\b(?:this|that|these|those)\s+(?:method|model|approach|result)s?\b"
                         r"|^(?:and\b|what about\b|how about\b)|\b(?:this|that|those|these)\s*\??$", re.I)
@@ -23,7 +25,8 @@ _STOP = frozenset("how what when where which does were have their about could wo
 
 def names(text: str) -> set[str]:
     identifiers = {s for s in _NAME.findall(text)
-                   if sum(c.isupper() for c in s) >= 2 or any(c.isdigit() for c in s)}
+                   if (sum(c.isupper() for c in s) >= 2 or any(c.isdigit() for c in s))
+                   and not _NOT_NAMES.fullmatch(s)}
     return (identifiers - {"F1", "AUC", "ROC", "BLEU", "MRR"}) | set(_METHODS.findall(text))
 
 
