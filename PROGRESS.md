@@ -719,3 +719,17 @@ Focus: Baseline comparison with a live local model on `part3/development-baselin
 - Open: no system got any of the 129 yes/no questions right. The prompt has no yes/no example,
   which may be the cause; to discuss with Akhil. The model choice still needs team agreement.
 - Results and limits: `docs/baselines.md`.
+
+## Week 4 (update) - 2026-12-17 - Akhil Nair (Part 1: AI Core)
+
+Focus: Controlled Yes/No prompt experiment on `part1/yesno-prompt-experiment`
+from `ddd210e` (PR #20).
+
+- Added `core/yesno_experiment.py` and `docs/yesno-experiment.md` to compare
+  the production prompt with balanced examples using the same evidence.
+  Local diagnostics separate draft attempts from parsing, citation and verifier failures.
+- Verified 10 Yes and 10 No validation IDs in `results/yesno_validation_ids.json`
+  using seed 17 and at least two unanimous annotations per question.
+- Ran `tests/core/test_yesno_experiment.py` and `tests/core/test_generation.py`
+  offline. All 38 passed. No inference or model downloads. Next, confirm the
+  matching Qwen3-4B server and obtain approval before running the paired trial.
