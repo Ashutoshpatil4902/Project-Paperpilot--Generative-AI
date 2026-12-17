@@ -19,6 +19,7 @@ from paperpilot.app.main import create_app
 from paperpilot.app.mock_data import MOCK_PAPERS
 
 REAL_QUOTE = MOCK_PAPERS[0]["sections"][1]["paragraphs"][0]["sentences"][0]
+SECOND_SENTENCE = MOCK_PAPERS[0]["sections"][1]["paragraphs"][0]["sentences"][1]
 
 
 def client_for(tmp_path: Path, backend) -> TestClient:
@@ -57,9 +58,12 @@ def ev(section="Experiments", paragraph_id="p-010", sentence_ids=(0,), quote=REA
         [ev(section="Conclusion")],                               # wrong section label
         [ev(sentence_ids=(7,))],                                  # sentence id out of range
         [ev(), ev(quote="one good, one invented")],               # every item is checked
+        [ev(sentence_ids=(0,), quote=SECOND_SENTENCE)],           # real quote, wrong sentence id
+        [ev(sentence_ids=(1, 0), quote=REAL_QUOTE)],              # sentence ids out of order
+        [ev(sentence_ids=(0, 0), quote=REAL_QUOTE)],              # repeated sentence id
     ],
     ids=["invented-quote", "unknown-paragraph", "wrong-paragraph", "wrong-section",
-         "bad-sentence-id", "one-bad-item"],
+         "bad-sentence-id", "one-bad-item", "wrong-sentence-id", "unordered-ids", "repeated-id"],
 )
 def test_invented_citations_are_rejected_and_not_saved(tmp_path, evidence):
     client = client_for(tmp_path, _FixedAnswer(evidence))
@@ -67,6 +71,21 @@ def test_invented_citations_are_rejected_and_not_saved(tmp_path, evidence):
     assert r.status_code == 502
     assert r.json()["error"]["code"] == "invalid_citation"
     assert client.get(f"/api/sessions/{sid}").json()["turns"] == []
+
+
+@pytest.mark.parametrize(
+    "evidence",
+    [
+        ev(sentence_ids=(1,), quote=SECOND_SENTENCE),                      # the right sentence
+        ev(sentence_ids=(0, 1), quote=REAL_QUOTE + " " + SECOND_SENTENCE),  # quote over two sentences
+        ev(sentence_ids=(), quote=SECOND_SENTENCE),                         # no ids: whole paragraph
+    ],
+    ids=["second-sentence", "two-sentences", "no-sentence-ids"],
+)
+def test_quote_inside_the_cited_sentences_is_accepted(tmp_path, evidence):
+    client = client_for(tmp_path, _FixedAnswer([evidence]))
+    _, r = ask(client)
+    assert r.status_code == 200
 
 
 def test_real_citation_with_extra_whitespace_is_accepted(tmp_path):
