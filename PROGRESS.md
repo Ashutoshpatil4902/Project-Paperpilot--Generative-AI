@@ -733,3 +733,26 @@ from `ddd210e` (PR #20).
 - Ran `tests/core/test_yesno_experiment.py` and `tests/core/test_generation.py`
   offline. All 38 passed. No inference or model downloads. Next, confirm the
   matching Qwen3-4B server and obtain approval before running the paired trial.
+
+## Week 4 (update 2) - 2026-12-17 - Ashutosh (Part 2)
+
+Completed:
+- PR #25 (sentence-level citation check, section navigator fix) approved by Krishna and merged.
+  `main` after the merge: 276 tests pass.
+- Reviewed and approved PR #20 (Krishna, hybrid / BM25 / whole-paper baselines on the
+  development split): 286 tests pass, the held-out split check is unchanged, no conflicts with
+  `main`, and the results use the validation split only. Noted for Part 1: 0 of 129 yes/no
+  questions were answered correctly, probably because the prompt has no yes/no example.
+
+Review feedback received:
+- From Krishna on PR #25: the stricter check accepted all 78,642 single- and two-sentence citations
+  built from the 281 validation papers, and the sentence baseline scores did not change. Two
+  non-blocking suggestions, accepted for the next Part 2 push:
+  1. An item may still cite more sentences than its quote covers; reject it when the quote still
+     fits without the first or the last cited sentence (`docs/interfaces.md` §2, rule 3).
+  2. The evidence panel shows the raw heading; use the navigator's labels there too.
+
+Links: PR #20, PR #25
+
+Next:
+- Krishna's two suggestions from PR #25, then paper upload.
