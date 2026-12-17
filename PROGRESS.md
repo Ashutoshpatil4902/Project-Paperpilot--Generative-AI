@@ -719,3 +719,18 @@ Focus: Baseline comparison with a live local model on `part3/development-baselin
 - Open: no system got any of the 129 yes/no questions right. The prompt has no yes/no example,
   which may be the cause; to discuss with Akhil. The model choice still needs team agreement.
 - Results and limits: `docs/baselines.md`.
+
+## Week 4 (update) - 2026-12-17 - Krishna (Part 3)
+
+Focus: Why no system answers yes/no questions, on `part3/yesno-diagnosis`; review of PR #26.
+
+- Ran Akhil's paired prompt trial (PR #26) with the baseline Qwen3-4B setup: 0 of 20 correct and
+  no Yes/No attempts with either prompt. Approved PR #26 as a diagnostic tool.
+- Control on 300 training questions: the prompt with examples raised evidence F1 by +0.040
+  [0.006, 0.077] but lowered unanswerable recall from 0.79 to 0.67, and still answered no yes/no
+  question. Not adopted.
+- Only 52 of the 129 validation yes/no questions have gold evidence in the hybrid prompt. Most
+  "No" answers have no evidence at all ("not mentioned"), which the prompt refuses by design.
+- A yes/no-only prompt gave "Yes" on 18 of 40 "Yes" questions but also on 10 of 40 "No" ones.
+- Open: scoring of "not mentioned" questions and a larger model, for the team. No held-out data
+  was used. Details: `docs/baselines.md`.
