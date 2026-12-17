@@ -67,6 +67,54 @@ Laptop GPU. Rejected replies are included:
   place at different times, some while other programs used the GPU. Use the table above.
 - The whole-paper run stopped after 913 questions and was continued with `--resume`.
 
+## Yes/no diagnosis (2026-12-17)
+
+Why no system answers yes/no questions. Same model and server settings as above.
+These are diagnostics on development data, not results for the final report.
+
+Where the gold evidence is, before any model call (validation, hybrid prompt):
+
+| Questions | With gold paragraph evidence | Gold evidence in the prompt |
+|---|---:|---:|
+| All 129 yes/no | 101 | 52 |
+| PR #26 sample, 10 "Yes" | 10 | 10 |
+| PR #26 sample, 10 "No" | 3 | 3 |
+
+For 6 of the 10 "No" questions neither annotator marked evidence: "No" there means the paper
+does not mention it. The prompt says lack of evidence is not "No", so these are refused.
+
+PR #26 paired trial (A = current prompt, B = A plus balanced Yes and No examples), 20 validation
+questions, one shared context per question: 0 correct and 0 Yes/No attempts in either arm;
+14 abstentions each.
+
+Control on 300 random **training** questions of all types (`--limit 300`, seed 17), B minus A
+with 95% intervals over papers:
+
+| Measure | A | B | B − A |
+|---|---:|---:|---:|
+| Answer F1 | 0.157 | 0.178 | +0.021 [-0.008, 0.050] |
+| Evidence F1 | 0.228 | 0.268 | +0.040 [0.006, 0.077] |
+| Unanswerable recall | 0.79 | 0.67 | |
+| Yes/no accuracy (37 questions) | 0% | 0% | |
+
+A short prompt for yes/no-shaped questions only, on 40 new training questions per gold type:
+
+| Gold answer | "Yes" given | "No" given |
+|---|---:|---:|
+| Yes | 18 | 1 |
+| No | 10 | 1 |
+| Unanswerable | 6 | 1 |
+
+- The model can answer Yes/No: prompt B handles a two-sentence example. On real papers it
+  refuses or quotes text instead.
+- The yes/no-only prompt finds "Yes" but leans towards it and almost never says "No".
+- Prompt B is not adopted. Open for the team: how to score "No" when nothing is mentioned, and
+  whether to try a larger model before more prompt work.
+
+The trial uses `paperpilot.core.yesno_experiment` from PR #26. The control and the yes/no-only
+prompt were one-off scripts outside the repository, so these numbers are not reproducible from
+a clean clone yet.
+
 ## How to reproduce
 
 Start a local server with a context window large enough for whole papers, then:
