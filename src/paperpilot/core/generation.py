@@ -95,14 +95,14 @@ def clarification(doc: Document) -> dict:
 
 
 def generate(doc: Document, index: Retriever, scope: Scope, question: str, model: Model,
-             *, follow_up: FollowUp | None = None) -> dict:
+             *, follow_up: FollowUp | None = None, context=_context) -> dict:
     if not question.strip() or len(question) > 2000:
         raise ValueError("Invalid question length")
     base = {"question_id": f"user-{uuid4().hex}", "doc_id": doc.doc_id}
     refusal = dict(base, answer_type="unanswerable", status="not_in_paper", evidence=[],
                    answer="The retrieved evidence is insufficient to answer this question.",
                    clarifications=["Can you specify a method, result or section?"])
-    spans, sentences = _context(doc, index, scope, question)
+    spans, sentences = context(doc, index, scope, question)
     if follow_up is not None:
         sentences = {key: text for key, text in sentences.items() if follow_up.accepts(text)}
         spans = {key: spans[key] for key in sentences}

@@ -53,6 +53,11 @@ by question ID in a matching `.failures.jsonl` file. They score zero as missing 
 and are counted in `failed_questions`. An unavailable provider or a rejected key stops the
 run. Saved predictions can be scored with `scripts/evaluate_predictions.py`.
 
+Use `--limit 50` for a first trial of a new model. It scores a random sample of questions
+that stays the same for a given `--seed` (default 17). Report sample scores as a trial only.
+Score a limited run from its own output, because `evaluate_predictions.py` counts every
+question outside the sample as missing.
+
 The [offline baseline](../results/generation_sentence_baseline.json) selects the sentence
 with the most distinct question tokens longer than three characters, requiring two
 matches. Scientific names count as words, and "What method did they use?" selects a

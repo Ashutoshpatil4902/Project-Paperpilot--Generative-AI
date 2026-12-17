@@ -6,7 +6,7 @@ from functools import lru_cache
 from ..app import errors
 from .conversation import Conversation, Unresolved
 from .documents import Document
-from .generation import InvalidCitation, InvalidOutput, Model, clarification, generate
+from .generation import InvalidCitation, InvalidOutput, Model, _context, clarification, generate
 from .provider import ProviderUnavailable
 from .retrieval import Scope
 from .retrieval.hybrid import Hybrid
@@ -17,8 +17,11 @@ class AnswerService:
     """One trusted workspace with immutable document versions and bounded indexes."""
 
     def __init__(self, documents: Iterable[Document], *, workspace_id: str,
-                 encoder: Encoder, model: Model):
+                 encoder: Encoder, model: Model, build_index=None, context=_context):
+        """Part 3 replaces build_index and context to compare baselines."""
         self._model = model
+        self._context = context
+        build_index = build_index or (lambda doc, scope: Hybrid(doc, scope=scope, encoder=encoder))
         self._conversation = Conversation()
         self._docs = {}
         for doc in documents:
@@ -30,7 +33,7 @@ class AnswerService:
         def index(doc_id):
             doc = self._docs[doc_id]
             scope = Scope(workspace_id, doc_id, doc.document_version)
-            return Hybrid(doc, scope=scope, encoder=encoder), scope
+            return build_index(doc, scope), scope
 
         self._index = index
 
@@ -52,7 +55,7 @@ class AnswerService:
         index, scope = self._index(doc_id)
         try:
             record = generate(doc, index, scope, follow_up.question if follow_up else question,
-                              self._model, follow_up=follow_up)
+                              self._model, follow_up=follow_up, context=self._context)
             self._conversation.remember(doc, record)
             return record
         except InvalidCitation:

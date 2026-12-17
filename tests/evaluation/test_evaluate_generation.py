@@ -78,6 +78,29 @@ def test_bad_reply_is_logged_and_scored_as_missing(failure, code):
     assert metrics["Status counts"] == {"supported": 2}
 
 
+def test_resumed_run_asks_only_the_missing_questions():
+    complete, _, logged = execute(lambda reply: {"bad": 1})
+    files = io.StringIO(), io.StringIO()
+    earlier = [p for p in complete[1] if p["question_id"] == "q1"], logged
+    _, predictions, failures = script.run([row()], script.SentenceBaseline(), Encoder(), *files,
+                                          earlier=earlier)
+    assert predictions == complete[1] and failures == complete[2]
+    assert [json.loads(x)["question_id"] for x in files[0].getvalue().splitlines()] == ["q3"]
+    assert not files[1].getvalue()
+
+
+def test_sample_is_reproducible_and_scores_only_selected_questions():
+    rows = [row()]
+    wanted = script.sample_questions(rows, 2, 17)
+    assert wanted == script.sample_questions(rows, 2, 17) and len(wanted) == 2
+    assert script.sample_questions(rows, 99, 17) == {"q1", "q2", "q3"}
+    gold, predictions, failures = script.run(
+        rows, script.SentenceBaseline(), Encoder(), io.StringIO(), io.StringIO(), wanted)
+    metrics = evaluate(gold, predictions)
+    assert {p["question_id"] for p in predictions} == wanted and not failures
+    assert metrics["Questions"] == 2 and metrics["Missing predictions"] == 0
+
+
 @pytest.mark.parametrize("failure,error", [(ProviderUnavailable(), errors.BackendUnavailable),
                                            (AuthenticationError(), errors.AuthError)])
 def test_provider_outage_stops_the_run_but_keeps_saved_answers(failure, error):
