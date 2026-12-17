@@ -252,6 +252,21 @@ class CoreBackend:
             raise
 
 
+class UnavailableBackend:
+    """Stands in when the real backend could not start, so the server still runs and every
+    request gets a clear 503 explaining why, instead of the server failing to start."""
+
+    name = "unavailable"
+
+    def __init__(self, reason: str):
+        self.reason = reason
+
+    def _fail(self, *_: Any) -> Any:
+        raise errors.BackendUnavailable(self.reason)
+
+    list_papers = get_paper = answer = _fail
+
+
 def make_backend(name: str, mock_fail: str = "") -> AnswerBackend:
     if name == "mock":
         return MockBackend(fail_mode=mock_fail)
