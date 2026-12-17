@@ -756,3 +756,33 @@ Links: PR #20, PR #25
 
 Next:
 - Krishna's two suggestions from PR #25, then paper upload.
+
+## Week 4 (update 3) - 2026-12-17 - Ashutosh (Part 2)
+
+Completed:
+- `ANSWER_BACKEND=core` now starts Part 1's AI core from the normal app
+  (`uvicorn paperpilot.app.main:app`). Before, it looked for a module `paperpilot_core` that does
+  not exist, so the real AI only ran through Part 1's separate demo command. New settings:
+  `CORE_SPLIT` (validation or train; the held-out test split is refused), `CORE_PAPERS` and
+  `CORE_MODEL` (sentence selection without an LLM, or the local model). If the core cannot start,
+  the server still runs and every request returns `backend_unavailable` (503) with the reason.
+  Week 5 Part 2 deliverable ("connected to Part 1's first real output").
+- Krishna's two suggestions from the PR #25 review:
+  - A citation that lists more sentences than its quote covers is rejected (the quote must not
+    fit without the first or the last cited sentence; `docs/interfaces.md` section 2, rule 3).
+  - The evidence panel uses the navigator's section labels ("Introduction (2)",
+    "Untitled section N").
+
+Experiments and results:
+- `pytest -q`: 286 passed. 7 new tests for the core wiring (answer through the normal app with an
+  offline encoder, clear 503 when the data is missing, mock still the default, bad settings
+  rejected) and 3 new citation tests.
+- Browser check with Playwright: the evidence line for a quote from the second "Introduction"
+  reads "Introduction (2)", matching the navigator. No JavaScript errors.
+- Not run here: the real AI core on downloaded QASPER data, because this environment cannot
+  download the dataset or the encoder. The tests replace both.
+
+Links: PR #25 review, branch `part2/core-backend`
+
+Next:
+- Paper upload (U1). The PDF-to-sections parser needs an owner (Part 1 or Part 2).
