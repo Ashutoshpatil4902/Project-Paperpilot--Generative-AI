@@ -637,3 +637,17 @@ Focus: Whole-paper and BM25 baselines on `part3/development-baselines`, based on
   answerable. Restored three progress entries dropped in a merge on PR #16.
 - Open: the same comparison with a live local model. The model choice needs team agreement.
   See `docs/baselines.md`.
+
+## Week 4 (update) - 2026-12-17 - Krishna (Part 3)
+
+Focus: Baseline comparison with a live local model on `part3/development-baselines` (PR #20).
+
+- Ran Qwen3-4B on all 1,005 validation questions. Answer F1 / evidence F1 were 0.1681 / 0.2181
+  for hybrid, 0.1734 / 0.2297 for BM25 and 0.1145 / 0.1514 for whole-paper.
+- Hybrid and BM25 cannot be separated: the 95% intervals include zero. Both beat whole-paper,
+  where 47% of replies were rejected, mostly for invalid citations (23% for the other two).
+- Added `--resume` to `scripts/evaluate_generation.py` after the model server stopped during the
+  whole-paper run. No saved answers were lost. No held-out data was used.
+- Open: no system got any of the 129 yes/no questions right. The prompt has no yes/no example,
+  which may be the cause; to discuss with Akhil. The model choice still needs team agreement.
+- Results and limits: `docs/baselines.md`.
