@@ -658,3 +658,33 @@ Links: PR #9, PR #16, PR #17, PR #18
 Next:
 - Agree the S1–S14 scope at the sync.
 - Paper upload; section navigator for repeated and empty headings; sentence-level quote check.
+
+## Week 4 (update) - 2026-12-17 - Ashutosh (Part 2)
+
+Completed:
+- Citation check now works at sentence level (`answer_backend.check_citations`): sentence ids
+  must be sorted, unique and consecutive, and the quote must come from the cited sentences, not
+  just anywhere in the paragraph. Evidence without sentence ids is still checked against the whole
+  paragraph. Gap reported by Akhil in `docs/interfaces.md` (PR #10). Strengthens N4.
+- Section navigator finds sections by position instead of by name, so papers with a repeated
+  heading or a section without a heading work. Evidence opens the section that holds its
+  paragraph. Repeated headings are numbered ("Introduction (2)") and empty ones show as
+  "Untitled section N". Found while reviewing PR #11.
+- Reviewed, approved and merged PR #19 (Akhil, conversational follow-ups) after the PROGRESS
+  conflict with `main` was resolved.
+
+Experiments and results:
+- `pytest -q`: 276 passed. 6 new citation tests; on the old check, 3 of them (wrong sentence id,
+  sentence ids out of order, repeated sentence id) were accepted with HTTP 200.
+- Browser check with Playwright on a test paper with two "Introduction" sections and one section
+  without a heading: before the fix the second "Introduction" button opened the first one and an
+  answer citing it showed no highlight; after the fix each button opens its own section and the
+  cited sentence is highlighted. No JavaScript errors.
+
+Obstacles:
+- The S1–S14 scope in `docs/requirements_gap.md` still needs a team decision and owners.
+
+Links: PR #10, PR #11, PR #19, branch `part2/citation-and-section-fixes`
+
+Next:
+- Paper upload (mandatory, U1 in the proposal).

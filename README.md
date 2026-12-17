@@ -72,6 +72,9 @@ Every error has the shape `{"error": {"code", "message", "retryable"}}`:
 `invalid_request` (400), `not_found` (404), `rate_limited` (429), `malformed_output` and `invalid_citation` (502),
 `auth_failed` / `backend_unavailable` (503), `llm_timeout` (504).
 
+`invalid_citation` means an answer cited a paragraph, section or sentence that is not in the paper,
+or quoted text that is not in the cited sentences. The answer is not saved.
+
 ## Running the tests
 
 ```bash
