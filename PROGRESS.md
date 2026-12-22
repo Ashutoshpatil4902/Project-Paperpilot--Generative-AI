@@ -776,3 +776,7 @@ Focus: Trial traces and reproducibility for the yes/no diagnosis, on `part3/yesn
 - Moved the one-off diagnosis scripts into `scripts/yesno_diagnosis/` with their commands, and
   added a reproduction table. The offline coverage step was rerun and gives the same counts. No
   new inference and no held-out data.
+- Reviewed PR #29 (Part 2) with an end-to-end run of `ANSWER_BACKEND=core` on cached validation
+  data: 321 tests pass on the branch merged with `main`, answers pass the citation check, and a
+  session keeps all its turns after a server restart. For the demo: `LLM_PORT` must match the
+  local model server, `CORE_MODEL=sentence` answers are weak, and there is no PDF upload yet.
