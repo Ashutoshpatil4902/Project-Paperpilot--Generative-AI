@@ -43,7 +43,7 @@ Mapped from the course specification for PaperPilot (sections 2–3) and the tea
 |---|---|
 | 1 | Repository structure, `.gitignore`, `.env.example`, dependencies, Part 2 plan |
 | 2 | API and interface running with mock answers in the shared format (backend done 2 Dec; interface done 9 Dec) |
-| 5 | Paper selection and questions connected to Part 1's first real output |
+| 5 | Paper selection and questions connected to Part 1's first real output (done 17 Dec: `ANSWER_BACKEND=core`) |
 | 7 | Evidence panel; sessions with follow-up questions; failure messages |
 | 8 | Section navigator and summary view |
 | 9 | *Extension (not required by the spec):* application metrics: API latency (p50/p95), failure-injection recovery |

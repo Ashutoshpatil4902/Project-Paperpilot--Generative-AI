@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import errors
-from .answer_backend import AnswerBackend, make_backend, validate_record
+from .answer_backend import AnswerBackend, UnavailableBackend, make_backend, validate_record
 from .config import Settings, load_settings
 from .schemas import (
     AnswerRecord,
@@ -142,4 +142,33 @@ def create_app(settings: Settings | None = None, backend: AnswerBackend | None =
     return app
 
 
-app = create_app()
+def create_configured_app(settings: Settings | None = None) -> FastAPI:
+    """The app `uvicorn paperpilot.app.main:app` serves, chosen by ANSWER_BACKEND.
+
+    mock: fixed answers from two made-up papers (default; no data or model needed).
+    core: Part 1's AI core on CORE_PAPERS papers from the CORE_SPLIT QASPER split. If
+    the core cannot start (data not downloaded, encoder missing, no local model), the
+    server still starts and every request returns 503 with the reason.
+    """
+    settings = settings or load_settings()
+    if settings.answer_backend != "core":
+        return create_app(settings)
+    try:
+        from paperpilot.core import bootstrap
+
+        model = None  # Part 1's default: deterministic sentence selection, no LLM
+        if settings.core_model == "local":
+            from paperpilot.core.provider import LocalChat
+
+            model = LocalChat.from_env()
+        papers = bootstrap.development_papers(settings.core_split, settings.core_papers)
+        return bootstrap.build_app(papers, workspace_id=f"qasper-{settings.core_split}",
+                                   settings=settings, model=model)
+    except Exception as exc:  # noqa: BLE001 - any start-up failure becomes a clear 503
+        log.exception("ANSWER_BACKEND=core could not start")
+        reason = (f"The AI core could not start ({type(exc).__name__}: {exc}). "
+                  "Check that the QASPER data and the encoder are downloaded, or use ANSWER_BACKEND=mock.")
+        return create_app(settings, UnavailableBackend(reason))
+
+
+app = create_configured_app()
