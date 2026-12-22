@@ -761,3 +761,18 @@ Focus: Offline evidence attribution on `part1/evidence-failure-analysis` from PR
 - All 25 focused tests passed across `test_evidence_failure_analysis.py` and
   `test_yesno_experiment.py`. Next, import the paired traces to distinguish
   missing boolean attempts from parsing, citation and verification failures.
+
+## Week 5 - 2026-12-22 - Krishna (Part 3)
+
+Focus: Trial traces and reproducibility for the yes/no diagnosis, on `part3/yesno-diagnosis`.
+
+- Added the PR #26 trial trace and metadata to `results/yesno-diagnosis/`, and imported them into
+  the PR #28 analysis offline. All 40 context hashes match. The model never drafted Yes or No:
+  every "No" question was refused, and the "Yes" questions, all with gold evidence in the
+  prompt, ended as refusals, citation rejections or text answers.
+- `docs/baselines.md` now states the evidence-matching rule and splits the 28 validation yes/no
+  questions without paragraph evidence into 18 with none (all "No") and 10 with figure/table
+  evidence only.
+- Moved the one-off diagnosis scripts into `scripts/yesno_diagnosis/` with their commands, and
+  added a reproduction table. The offline coverage step was rerun and gives the same counts. No
+  new inference and no held-out data.

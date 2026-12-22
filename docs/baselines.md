@@ -80,12 +80,39 @@ Where the gold evidence is, before any model call (validation, hybrid prompt):
 | PR #26 sample, 10 "Yes" | 10 | 10 |
 | PR #26 sample, 10 "No" | 3 | 3 |
 
-For 6 of the 10 "No" questions neither annotator marked evidence: "No" there means the paper
-does not mention it. The prompt says lack of evidence is not "No", so these are refused.
+Evidence-matching rule, the same as in `paperpilot.core.evidence_failure_analysis` (PR #28):
+
+- A gold evidence string counts as paragraph evidence only if it equals a whole paragraph of the
+  paper after collapsing whitespace. Evidence from all annotators who gave a Yes/No answer is
+  pooled.
+- "Gold evidence in the prompt" means at least one sentence from such a paragraph reached the
+  prompt. It does not show that the sentences in the prompt settle the answer.
+
+Missing evidence annotations. The 28 validation yes/no questions without paragraph evidence
+are of two kinds:
+
+- 18 have no evidence marked by any annotator, and all 18 are "No": the paper does not mention
+  it. The prompt says lack of evidence is not "No", so these are refused by design.
+- 10 (5 "Yes", 5 "No") cite only a figure or table, which this rule cannot match to paragraphs.
+
+In the PR #26 sample this is 6 "No" questions with no evidence and 1 with figure/table evidence
+only. These questions may still be answerable; the comparison does not apply to them.
 
 PR #26 paired trial (A = current prompt, B = A plus balanced Yes and No examples), 20 validation
 questions, one shared context per question: 0 correct and 0 Yes/No attempts in either arm;
-14 abstentions each.
+14 abstentions each. Where each question ended, from the trial trace imported into the PR #28
+analysis (all 40 context hashes match):
+
+| Gold | Evidence | A | B |
+|---|---|---|---|
+| Yes (10) | paragraph, in prompt | 4 abstained, 4 citation rejected, 2 text answers | 4 abstained, 1 citation rejected, 1 parse error, 4 text answers |
+| No (3) | paragraph, in prompt | 3 abstained | 3 abstained |
+| No (7) | none, or figure/table only | 7 abstained | 7 abstained |
+
+Retrieval is not the limit in this sample: all 13 questions with paragraph evidence had it in
+the prompt. The model never drafted Yes or No (no Boolean attempt in any of the 40 traces), so
+the failure is in generation, before citation checks or verification. The citation rejections
+and the parse error were non-Boolean drafts.
 
 Control on 300 random **training** questions of all types (`--limit 300`, seed 17), B minus A
 with 95% intervals over papers:
@@ -111,9 +138,26 @@ A short prompt for yes/no-shaped questions only, on 40 new training questions pe
 - Prompt B is not adopted. Open for the team: how to score "No" when nothing is mentioned, and
   whether to try a larger model before more prompt work.
 
-The trial uses `paperpilot.core.yesno_experiment` from PR #26. The control and the yes/no-only
-prompt were one-off scripts outside the repository, so these numbers are not reproducible from
-a clean clone yet.
+### Reproducing the yes/no diagnosis
+
+All runs used the model setup recorded in `results/yesno-diagnosis/trial_metadata.json`
+(Qwen3-4B Q4_K_M, llama.cpp b13385, context 32768, temperature 0, 120 s timeout, seed 17).
+Steps that call the model may differ on other hardware or server builds. The offline steps
+need no model; rerun on 22 December, the coverage step gives the same counts.
+
+| Step | Command (from the repository root, `PYTHONPATH=src`) | Saved result |
+|---|---|---|
+| Paired trial | `python -m paperpilot.core.yesno_experiment --run-local`, see `docs/yesno-experiment.md` | `results/yesno-diagnosis/trial_trace.jsonl`, `trial_metadata.json` |
+| Trace import (offline) | `python -m paperpilot.core.evidence_failure_analysis --trace results/yesno-diagnosis/trial_trace.jsonl` | table above |
+| Evidence coverage (offline) | `python scripts/yesno_diagnosis/evidence_coverage.py` | first table |
+| Training control | `python scripts/yesno_diagnosis/control.py A ...` and `B`, options in the script | `results/yesno-diagnosis/control_A.json`, `control_B.json` |
+| Control intervals (offline) | `python scripts/compare_systems.py B=<control_B.jsonl> A=<control_A.jsonl> --split train` | control table |
+| Control answer types (offline) | `python scripts/yesno_diagnosis/control_answer_types.py` | yes/no accuracy row |
+| Yes/no-only prompt | `python scripts/yesno_diagnosis/yesno_only_prompt.py` | `results/yesno-diagnosis/yesno_only_prompt_output.txt` |
+
+The trace holds only question IDs, context hashes and outcome flags. The control predictions
+contain paper text, so they stay in `results/raw/` and out of Git; steps that read them need a
+local rerun of the control first.
 
 ## How to reproduce
 
