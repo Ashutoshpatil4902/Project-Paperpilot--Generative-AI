@@ -748,3 +748,16 @@ Focus: Why no system answers yes/no questions, on `part3/yesno-diagnosis`; revie
 - A yes/no-only prompt gave "Yes" on 18 of 40 "Yes" questions but also on 10 of 40 "No" ones.
 - Open: scoring of "not mentioned" questions and a larger model, for the team. No held-out data
   was used. Details: `docs/baselines.md`.
+
+## Week 5 - 2026-12-21 - Akhil Nair (Part 1: AI Core)
+
+Focus: Offline evidence attribution on `part1/evidence-failure-analysis` from PR #26 (`2d5e502`).
+
+- Added `core/evidence_failure_analysis.py` and `docs/evidence-failure-analysis.md`.
+  Reconstructed 20 frozen validation contexts and generated local CSV and JSON reports.
+- All 10 Yes and three No questions with paragraph annotations had a matching
+  paragraph in the prompt. Six No questions lacked annotations and one had only
+  figure/table evidence. No per-question model traces were available.
+- All 25 focused tests passed across `test_evidence_failure_analysis.py` and
+  `test_yesno_experiment.py`. Next, import the paired traces to distinguish
+  missing boolean attempts from parsing, citation and verification failures.
