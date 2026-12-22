@@ -786,3 +786,36 @@ Links: PR #25 review, branch `part2/core-backend`
 
 Next:
 - Paper upload (U1). The PDF-to-sections parser needs an owner (Part 1 or Part 2).
+
+## Week 5 - 2026-12-22 - Ashutosh (Part 2)
+
+Completed:
+- Rebased `part2/core-backend` onto `main` after PRs #20 and #26 were merged. The only conflict
+  was in PROGRESS.md; every entry from both sides was kept. Opened PR #29 (core wiring and the
+  PR #25 review fixes). It was closed by mistake on 22 December and reopened the same day with no
+  changes.
+- Resolved the PROGRESS.md conflict on Krishna's PR #27 by merging `main` into
+  `part3/yesno-diagnosis`. Akhil's 17 December entry and Krishna's yes/no entry are both kept,
+  in that order, since Krishna's entry reports his review of Akhil's experiment. No content
+  was changed.
+
+Reviews:
+- Approved Akhil's PR #28 (offline evidence coverage for the 20 frozen yes/no validation
+  questions). It adds new files only and does not change app behaviour. 311 tests passed on the
+  branch, it is up to date with `main`, and it reads only the validation split.
+- Read Krishna's PR #27 (docs only: the PR #26 trial results). Its numbers match his PR #26
+  review. Because I pushed the merge commit, an approval from Akhil is also needed.
+
+Experiments and results:
+- `pytest -q`: 308 passed on PR #29 after the rebase, 298 on PR #27 after the conflict fix and
+  311 on PR #28.
+
+Open for the team:
+- How to score "No" answers without evidence in the paper (6 of the 10 "No" questions in the
+  PR #26 sample), and whether to try a larger model than Qwen3-4B. For the app, these answers
+  would show as `not_in_paper`.
+
+Links: PR #27, PR #28, PR #29
+
+Next:
+- Paper upload (U1). The PDF-to-sections parser needs an owner (Part 1 or Part 2).
