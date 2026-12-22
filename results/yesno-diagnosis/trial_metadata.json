@@ -1,0 +1,38 @@
+{
+  "split": "validation",
+  "seed": 17,
+  "question_ids": [
+    "b5608076d91450b0d295ad14c3e3a90d7e168d0e",
+    "897ba53ef44f658c128125edd26abf605060fb13",
+    "50cb50657572e315fd452a89f3e0be465094b66f",
+    "45e9533586199bde19313cd43b3d0ecadcaf7a33",
+    "8ce11515634236165cdb06ba80b9a36a8b9099a2",
+    "b249b60a8c94d0e40d65f1ffdfcac527dab57516",
+    "2ccc26e11df4eb26fcccdd1f446dc749aff5d572",
+    "133eb4aa4394758be5f41744c60c99901b2bc01c",
+    "cb6a8c642575d3577d1840ca2f4cd2cc2c3397c5",
+    "f20a389ace2267aa61eddcc235535452ccdae0e6",
+    "111afb77cfbf4c98e0458606378fa63a0e965e36",
+    "1dac4bc5af239024566fcb0f43bb9ff1c248ecec",
+    "1170e4ee76fa202cabac9f621e8fbeb4a6c5f094",
+    "77c34f1033702278f7f044806c1eba0c6ecb8b04",
+    "e97186c51d4af490dba6faaf833d269c8256426c",
+    "58ef2442450c392bfc55c4dc35f216542f5f2dbb",
+    "a99fdd34422f4231442c220c97eafc26c76508dd",
+    "49764eee7fb523a6a28375cc699f5e0220b81766",
+    "0a01341ddca3fe4c8727be7cf5841091c6ca3d0b",
+    "2c7494d47b2a69f182e83455fe4c75ae3b2893e9"
+  ],
+  "labels_sha256": "d015a35cd0b85b20028dcf0065716c004b270da7595af4fcb63bc30ff4e18a34",
+  "model": "qwen3-4b",
+  "model_version": "Qwen/Qwen3-4B-GGUF Q4_K_M (sha256 7485fe6f11af), llama.cpp b13385 CUDA, context 32768, KV cache q8_0, reasoning off, one slot, RTX 5050 Laptop 8 GB",
+  "temperature": 0,
+  "encoder_revision": "6fc8051fab2a1e0ee76689cf08c853792ac285e7",
+  "dataset_fingerprint": "2e740e490c873e61",
+  "timeout_seconds": 120,
+  "retrieval": "hybrid-paragraph-top5",
+  "prompts": {
+    "A": "c04fca4bb38f2884a0593386231e275bfd68285a7701a2365256bf24a7d003a2",
+    "B": "d1ed302861dece0a019de7105422b9e472136eb6df1e26bd0315409cb5282ab6"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "system": "hybrid",
+  "split": "train",
+  "dataset_fingerprint": "4ed023648b77d777",
+  "provider": "LocalChat",
+  "model": "qwen3-4b",
+  "model_version": "Qwen/Qwen3-4B-GGUF Q4_K_M (sha256 7485fe6f11af), llama.cpp b13385 CUDA, context 32768, KV cache q8_0, reasoning off, one slot, RTX 5050 Laptop 8 GB",
+  "prompt_version": "cc079c4c2c36",
+  "temperature": 0,
+  "timeout_seconds": 120,
+  "papers": 254,
+  "limit": 300,
+  "seed": 17,
+  "failed_questions": 47,
+  "failures": {
+    "invalid_citation": 39,
+    "malformed_output": 8
+  },
+  "metrics": {
+    "Answer F1": 0.15663021619247217,
+    "Answer F1 by type": {
+      "extractive": 0.14307670058887476,
+      "abstractive": 0.039165471822752866,
+      "boolean": 0.0,
+      "none": 0.8666666666666667
+    },
+    "Evidence F1": 0.22822222222222222,
+    "Missing predictions": 47,
+    "Questions": 300,
+    "Evidence precision": 0.234,
+    "Evidence recall": 0.23166666666666666,
+    "Yes/no accuracy": 0.0,
+    "Yes/no questions": 37,
+    "Unanswerable precision": 0.15384615384615385,
+    "Unanswerable recall": 0.7878787878787878,
+    "Unknown citations dropped": 0,
+    "Status counts": {
+      "not_in_paper": 169,
+      "supported": 84
+    },
+    "Latency ms": {
+      "n": 253,
+      "mean": 1256.1343873517787,
+      "p50": 1235,
+      "p95": 2329
+    },
+    "Tokens in": {
+      "n": 253,
+      "mean": 1047.4545454545455,
+      "p50": 1008,
+      "p95": 1640
+    },
+    "Tokens out": {
+      "n": 253,
+      "mean": 57.77075098814229,
+      "p50": 56,
+      "p95": 114
+    }
+  }
+}
