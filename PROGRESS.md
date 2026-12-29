@@ -780,3 +780,20 @@ Focus: Trial traces and reproducibility for the yes/no diagnosis, on `part3/yesn
   data: 321 tests pass on the branch merged with `main`, answers pass the citation check, and a
   session keeps all its turns after a server restart. For the demo: `LLM_PORT` must match the
   local model server, `CORE_MODEL=sentence` answers are weak, and there is no PDF upload yet.
+
+## Week 6 - 2026-12-29 - Krishna (Part 3)
+
+Focus: Final clarifications for the yes/no diagnosis (PR #27), requested by Akhil.
+
+- `docs/baselines.md` now says that a missing evidence annotation does not mean the paper lacks
+  the information, and that gold evidence in the prompt does not establish that the context is
+  sufficient. Every evidence paragraph of at least one annotator had a sentence in the prompt for
+  only 39 of the 129 questions. The earlier claim that retrieval is not the limit is withdrawn.
+- Corrections to my 17 December entry: 18 of the 58 questions labelled only "No" have no
+  annotated evidence, not most of them, and "not mentioned" was an assumption. Of the 10
+  questions with figure/table evidence only, 5 are "Yes", 4 "No" and 1 is disputed.
+- Reran every offline step. The documented command for the control intervals did not reproduce
+  them, because questions never asked counted as zero. `compare_systems.py --limit` fixes this:
+  evidence F1 +0.040 [0.005, 0.075]. The week 4 comparison is unchanged.
+- `evidence_coverage.py` prints the annotation split, and the model server command is documented.
+  No new inference and no held-out data.
