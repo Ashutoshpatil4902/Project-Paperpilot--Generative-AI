@@ -4,7 +4,7 @@
     LLM_MODEL=... LLM_PORT=... python scripts/integration_checkpoint.py --local-llm \
         --model-version "<weights, quantization, server build, context size>"
 
-Exits with 1 if a step fails. See docs/integration-checkpoint.md.
+Exits with 1 if a step fails. That covers execution only: answer quality is reported separately. See docs/integration-checkpoint.md.
 """
 
 import argparse
@@ -34,6 +34,12 @@ def closed_port():
         return probe.getsockname()[1]
 
 
+def load_development_rows(regression):
+    """Verify the set first, so a held-out or unknown split never reaches the loader."""
+    verify(regression)
+    return load_qasper(regression["source_split"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--local-llm", action="store_true")
@@ -43,7 +49,7 @@ def main():
     if args.local_llm and not args.model_version:
         parser.error("--local-llm needs --model-version, so the run can be reproduced")
     regression = json.loads((ROOT / "eval" / "regression_set.json").read_text(encoding="utf-8"))
-    verify(regression)
+    rows = load_development_rows(regression)
     model = LocalChat.from_env() if args.local_llm else SentenceBaseline()
     broken = {
         "backend_unavailable": LocalChat("broken", port=closed_port(), timeout=5),
@@ -51,7 +57,6 @@ def main():
         "auth_failed": LocalChat("broken", api_key="wrong", transport=httpx.MockTransport(
             lambda request: httpx.Response(401))),
     }
-    rows = load_qasper(regression["source_split"])
     with tempfile.TemporaryDirectory() as sessions:
         report = run_checkpoint(rows, regression["questions"], encoder=load_encoder(),
                                 model=model, broken=broken, session_dir=Path(sessions))
@@ -63,7 +68,7 @@ def main():
     print(text)
     if args.out:
         args.out.write_text(text + "\n", encoding="utf-8")
-    raise SystemExit(report["result"] != "pass")
+    raise SystemExit(report["execution"]["result"] != "pass")
 
 
 if __name__ == "__main__":
