@@ -812,4 +812,7 @@ Focus: Week 6 integration checkpoint and demo check, on `part3/integration-check
   other papers, and the open gaps with owners.
 - Reproduced the three startup problems Akhil found in PR #29. My approval on 22 December missed
   them.
+- Akhil's review of PR #30: changing `source_split` to `test` passed the manifest check, because
+  the hash covers question IDs only. `regression.verify` now accepts only train and validation,
+  before any data is loaded, with regression tests.
 - Next: agree the PDF parser owner and the final model at the sync.

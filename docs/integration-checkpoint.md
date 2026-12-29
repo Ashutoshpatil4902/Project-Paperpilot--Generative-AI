@@ -15,6 +15,8 @@ LLM_MODEL=qwen3-4b LLM_PORT=18080 HF_HUB_OFFLINE=1 PYTHONPATH=src \
 
 Both take under a minute and exit with 1 if a step fails. An agreed feature that does not exist is
 reported as `not_built`, never as passed. The report holds no paper text.
+Only the train and validation splits are accepted; anything else stops the run before data is
+loaded.
 
 ## Result, 29 December 2026: pass, with one feature missing
 

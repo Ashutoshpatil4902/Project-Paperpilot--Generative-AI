@@ -1,5 +1,9 @@
 """Offline checks that the integration checkpoint passes a working system and catches broken ones."""
 
+import importlib.util
+import json
+from pathlib import Path
+
 import httpx
 import numpy as np
 import pytest
@@ -7,7 +11,9 @@ import pytest
 from paperpilot.core.baseline import SentenceBaseline
 from paperpilot.core.provider import LocalChat, ProviderUnavailable
 from paperpilot.evaluation.checkpoint import MISLEADING, quotes_are_exact, run_checkpoint
+from paperpilot.evaluation.regression import verify
 
+ROOT = Path(__file__).resolve().parents[2]
 TEXT = "The corpus contains ninety annotated dialogues."
 
 
@@ -92,3 +98,30 @@ def test_enough_misleading_questions_and_no_missing_papers(tmp_path):
     with pytest.raises(ValueError):
         run_checkpoint([row("a")], [{"paper_id": "z", "question_id": "q"}], encoder=Encoder(),
                        model=SentenceBaseline(), broken={}, session_dir=tmp_path)
+
+
+@pytest.mark.parametrize("split", ["test", "Test", "test[:5]", "validation+test", "", None])
+def test_only_development_splits_are_accepted_and_nothing_else_is_loaded(split, tmp_path, monkeypatch):
+    manifest = json.loads((ROOT / "eval" / "regression_set.json").read_text(encoding="utf-8"))
+    for allowed in ("train", "validation"):
+        verify(dict(manifest, source_split=allowed))
+    path = ROOT / "scripts" / "integration_checkpoint.py"
+    spec = importlib.util.spec_from_file_location("integration_checkpoint", path)
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    (tmp_path / "eval").mkdir()
+    (tmp_path / "eval" / "regression_set.json").write_text(
+        json.dumps(dict(manifest, source_split=split)), encoding="utf-8")
+    monkeypatch.setattr(script, "ROOT", tmp_path)
+    monkeypatch.setattr("sys.argv", ["integration_checkpoint.py"])
+    for name in ("load_qasper", "load_encoder"):
+        monkeypatch.setattr(script, name, lambda *_: pytest.fail("data was loaded"))
+    with pytest.raises(ValueError, match="development split"):
+        script.main()
+
+
+def test_a_missing_split_is_rejected():
+    manifest = json.loads((ROOT / "eval" / "regression_set.json").read_text(encoding="utf-8"))
+    del manifest["source_split"]
+    with pytest.raises(ValueError, match="development split"):
+        verify(manifest)

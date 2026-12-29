@@ -22,6 +22,7 @@ from paperpilot.evaluation.splits import ids_hash, majority_type
 
 SEED = 2026
 SOURCE_SPLIT = "validation"
+DEVELOPMENT_SPLITS = ("train", "validation")  # Never "test": it is the held-out split.
 QUOTAS = {"extractive": 6, "abstractive": 5, "boolean": 5, "none": 4}
 
 
@@ -79,6 +80,14 @@ def select(papers: Iterable[Mapping], quotas: Mapping[str, int] = QUOTAS, seed: 
 
 
 def verify(regression: Mapping, heldout_question_ids: Iterable[str] = ()) -> None:
+    """Raise ValueError for an unusable set. Call this before loading any data.
+
+    The hash covers the question IDs only, so the split name needs its own check. Only the exact
+    development names pass, which also rejects slices such as "validation+test".
+    """
+    split = regression.get("source_split")
+    if split not in DEVELOPMENT_SPLITS:
+        raise ValueError(f"the regression set must use a development split, not {split!r}")
     qids = [q["question_id"] for q in regression["questions"]]
     if ids_hash(qids) != regression["sha256"]:
         raise ValueError("regression set was edited: sha256 does not match")
