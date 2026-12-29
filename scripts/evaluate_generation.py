@@ -6,7 +6,6 @@ never as a refusal. An unavailable provider or a rejected key still stops the ru
 
 import argparse
 import json
-import random
 import os
 import sys
 import time
@@ -22,19 +21,13 @@ from paperpilot.core.documents import from_qasper
 from paperpilot.core.provider import LocalChat
 from paperpilot.core.retrieval.semantic import load_encoder
 from paperpilot.evaluation.baselines import (PROMPT_VERSION, SYSTEMS, ContextExceeded, Meter,
-                                             make_service)
+                                             make_service, sample_questions)
 from paperpilot.evaluation.gold import to_official_paper
 from paperpilot.evaluation.metrics import evaluate, from_answer_record
 
 # One bad reply says nothing about the next question. Other errors end the run.
 PER_QUESTION = (errors.MalformedOutput, errors.InvalidCitation,
                 errors.BackendTimeout, errors.RateLimited, ContextExceeded)
-
-
-def sample_questions(rows, limit, seed):
-    """Reproducible random question IDs across all papers, independent of row order."""
-    ids = sorted(qid for row in rows for qid in row["qas"]["question_id"])
-    return set(random.Random(seed).sample(ids, min(limit, len(ids))))
 
 
 def read_lines(path):

@@ -734,6 +734,21 @@ from `ddd210e` (PR #20).
   offline. All 38 passed. No inference or model downloads. Next, confirm the
   matching Qwen3-4B server and obtain approval before running the paired trial.
 
+## Week 4 (update) - 2026-12-17 - Krishna (Part 3)
+
+Focus: Why no system answers yes/no questions, on `part3/yesno-diagnosis`; review of PR #26.
+
+- Ran Akhil's paired prompt trial (PR #26) with the baseline Qwen3-4B setup: 0 of 20 correct and
+  no Yes/No attempts with either prompt. Approved PR #26 as a diagnostic tool.
+- Control on 300 training questions: the prompt with examples raised evidence F1 by +0.040
+  [0.006, 0.077] but lowered unanswerable recall from 0.79 to 0.67, and still answered no yes/no
+  question. Not adopted.
+- Only 52 of the 129 validation yes/no questions have gold evidence in the hybrid prompt. Most
+  "No" answers have no evidence at all ("not mentioned"), which the prompt refuses by design.
+- A yes/no-only prompt gave "Yes" on 18 of 40 "Yes" questions but also on 10 of 40 "No" ones.
+- Open: scoring of "not mentioned" questions and a larger model, for the team. No held-out data
+  was used. Details: `docs/baselines.md`.
+
 ## Week 5 - 2026-12-21 - Akhil Nair (Part 1: AI Core)
 
 Focus: Offline evidence attribution on `part1/evidence-failure-analysis` from PR #26 (`2d5e502`).
@@ -746,3 +761,39 @@ Focus: Offline evidence attribution on `part1/evidence-failure-analysis` from PR
 - All 25 focused tests passed across `test_evidence_failure_analysis.py` and
   `test_yesno_experiment.py`. Next, import the paired traces to distinguish
   missing boolean attempts from parsing, citation and verification failures.
+
+## Week 5 - 2026-12-22 - Krishna (Part 3)
+
+Focus: Trial traces and reproducibility for the yes/no diagnosis, on `part3/yesno-diagnosis`.
+
+- Added the PR #26 trial trace and metadata to `results/yesno-diagnosis/`, and imported them into
+  the PR #28 analysis offline. All 40 context hashes match. The model never drafted Yes or No:
+  every "No" question was refused, and the "Yes" questions, all with gold evidence in the
+  prompt, ended as refusals, citation rejections or text answers.
+- `docs/baselines.md` now states the evidence-matching rule and splits the 28 validation yes/no
+  questions without paragraph evidence into 18 with none (all "No") and 10 with figure/table
+  evidence only.
+- Moved the one-off diagnosis scripts into `scripts/yesno_diagnosis/` with their commands, and
+  added a reproduction table. The offline coverage step was rerun and gives the same counts. No
+  new inference and no held-out data.
+- Reviewed PR #29 (Part 2) with an end-to-end run of `ANSWER_BACKEND=core` on cached validation
+  data: 321 tests pass on the branch merged with `main`, answers pass the citation check, and a
+  session keeps all its turns after a server restart. For the demo: `LLM_PORT` must match the
+  local model server, `CORE_MODEL=sentence` answers are weak, and there is no PDF upload yet.
+
+## Week 6 - 2026-12-29 - Krishna (Part 3)
+
+Focus: Final clarifications for the yes/no diagnosis (PR #27), requested by Akhil.
+
+- `docs/baselines.md` now says that a missing evidence annotation does not mean the paper lacks
+  the information, and that gold evidence in the prompt does not establish that the context is
+  sufficient. Every evidence paragraph of at least one annotator had a sentence in the prompt for
+  only 39 of the 129 questions. The earlier claim that retrieval is not the limit is withdrawn.
+- Corrections to my 17 December entry: 18 of the 58 questions labelled only "No" have no
+  annotated evidence, not most of them, and "not mentioned" was an assumption. Of the 10
+  questions with figure/table evidence only, 5 are "Yes", 4 "No" and 1 is disputed.
+- Reran every offline step. The documented command for the control intervals did not reproduce
+  them, because questions never asked counted as zero. `compare_systems.py --limit` fixes this:
+  evidence F1 +0.040 [0.005, 0.075]. The week 4 comparison is unchanged.
+- `evidence_coverage.py` prints the annotation split, and the model server command is documented.
+  No new inference and no held-out data.

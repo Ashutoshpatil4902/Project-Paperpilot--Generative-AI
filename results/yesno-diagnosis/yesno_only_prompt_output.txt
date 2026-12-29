@@ -1,0 +1,16 @@
+== B vs A
+Answer F1 B-A 0.021 95% -0.0083 0.0503
+Evidence F1 B-A 0.0401 95% 0.0057 0.0771
+toy A {'answer_type': 'extractive', 'answer': 'apply dropout with rate 0.5 to all layers', 'status': 'supported', 'citations': [{'id': 's1', 'quote': 'We apply dropout with rate 0.5 to all layers.'}]}
+toy B {'answer_type': 'yes_no', 'answer': 'Yes', 'status': 'supported', 'citations': [{'id': 's1', 'quote': 'We apply dropout with rate 0.5 to all layers.'}]}
+toy C {'answer_type': 'yes_no', 'answer': 'Yes', 'status': 'supported', 'citations': [{'id': 's1', 'quote': 'We apply dropout with rate 0.5 to all layers.'}]}
+train: question matches yes/no pattern {('other', False): 1876, ('yes', True): 214, ('no', True): 174, ('other', True): 48, ('unans', False): 221, ('unans', True): 50, ('mixed', True): 3, ('no', False): 3, ('yes', False): 4}
+yes B {'InvalidOutput': 6, 'refused': 25, 'text': 6, 'refused by verifier': 2, 'No': 1}
+yes C {'refused by verifier': 12, 'Yes': 18, 'refused': 9, 'No': 1}
+no B {'refused': 33, 'text': 2, 'InvalidOutput': 3, 'InvalidCitation': 2}
+no C {'refused': 15, 'refused by verifier': 11, 'Yes': 10, 'InvalidCitation': 3, 'No': 1}
+unans B {'refused': 32, 'InvalidOutput': 4, 'text': 3, 'InvalidCitation': 1}
+unans C {'refused': 26, 'refused by verifier': 6, 'Yes': 6, 'InvalidCitation': 1, 'No': 1}
+other B {'refused': 27, 'InvalidCitation': 3, 'text': 8, 'refused by verifier': 1, 'InvalidOutput': 1}
+other C {'refused': 18, 'Yes': 8, 'refused by verifier': 10, 'InvalidCitation': 2, 'No': 2}
+

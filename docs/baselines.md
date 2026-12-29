@@ -67,6 +67,115 @@ Laptop GPU. Rejected replies are included:
   place at different times, some while other programs used the GPU. Use the table above.
 - The whole-paper run stopped after 913 questions and was continued with `--resume`.
 
+## Yes/no diagnosis (2026-12-17)
+
+Why no system answers yes/no questions. Same model and server settings as above.
+These are diagnostics on development data, not results for the final report.
+
+Where the gold evidence is, before any model call (validation, hybrid prompt):
+
+| Questions | With gold paragraph evidence | Gold evidence in the prompt |
+|---|---:|---:|
+| All 129 yes/no | 101 | 52 |
+| PR #26 sample, 10 "Yes" | 10 | 10 |
+| PR #26 sample, 10 "No" | 3 | 3 |
+
+Evidence-matching rule, the same as in `paperpilot.core.evidence_failure_analysis` (PR #28):
+
+- A gold evidence string counts as paragraph evidence only if it equals a whole paragraph of the
+  paper after collapsing whitespace. Evidence from all annotators who gave a Yes/No answer is
+  pooled.
+- "Gold evidence in the prompt" means at least one sentence from such a paragraph reached the
+  prompt. It does not establish that the context is sufficient to answer: the rest of that
+  paragraph, or other evidence paragraphs, may be missing. Every evidence paragraph of at
+  least one annotator had a sentence in the prompt for only 39 of the 129 questions, and for 10
+  of the 13 in the sample. Even that does not prove the question can be answered from the prompt.
+
+Missing evidence annotations. The 28 validation yes/no questions without paragraph evidence
+are of two kinds:
+
+- 18 have no evidence marked by any annotator, and all 18 are "No". A missing annotation does not
+  mean the paper lacks the information: it shows only that nobody marked a passage. Some may be
+  "No" because the paper never mentions the topic, but this has not been checked by hand. If so,
+  a refusal follows the prompt, which says lack of evidence is not "No".
+- 10 cite only a figure or table, which this rule cannot match to paragraphs: 5 "Yes", 4 "No"
+  and 1 where the annotators disagree.
+
+In the PR #26 sample this is 6 "No" questions with no evidence and 1 with figure/table evidence
+only. These questions may still be answerable; the comparison does not apply to them.
+
+PR #26 paired trial (A = current prompt, B = A plus balanced Yes and No examples), 20 validation
+questions, one shared context per question: 0 correct and 0 Yes/No attempts in either arm;
+14 abstentions each. Where each question ended, from the trial trace imported into the PR #28
+analysis (all 40 context hashes match):
+
+| Gold | Evidence | A | B |
+|---|---|---|---|
+| Yes (10) | paragraph, in prompt | 4 abstained, 4 citation rejected, 2 text answers | 4 abstained, 1 citation rejected, 1 parse error, 4 text answers |
+| No (3) | paragraph, in prompt | 3 abstained | 3 abstained |
+| No (7) | none, or figure/table only | 7 abstained | 7 abstained |
+
+What the trace shows: the model never drafted Yes or No (no Boolean attempt in any of the 40
+traces), so no Boolean answer was lost in citation checks or verification. The citation
+rejections and the parse error were non-Boolean drafts. All 13 questions with paragraph evidence
+had some of it in the prompt, so a complete retrieval miss does not explain them. Whether the
+retrieved context was sufficient was not checked, so insufficient context remains a possible
+cause next to the model's own behaviour.
+
+Control on 300 random **training** questions of all types (`--limit 300`, seed 17), B minus A
+with 95% intervals over papers:
+
+| Measure | A | B | B − A |
+|---|---:|---:|---:|
+| Answer F1 | 0.157 | 0.178 | +0.021 [-0.008, 0.049] |
+| Evidence F1 | 0.228 | 0.268 | +0.040 [0.005, 0.075] |
+| Unanswerable recall | 0.79 | 0.67 | |
+| Yes/no accuracy (37 questions) | 0% | 0% | |
+
+A short prompt for yes/no-shaped questions only, on 40 new training questions per gold type:
+
+| Gold answer | "Yes" given | "No" given |
+|---|---:|---:|
+| Yes | 18 | 1 |
+| No | 10 | 1 |
+| Unanswerable | 6 | 1 |
+
+- The model can answer Yes/No: prompt B handles a two-sentence example. On real papers it
+  refuses or quotes text instead.
+- The yes/no-only prompt finds "Yes" but leans towards it and almost never says "No".
+- Prompt B is not adopted. Open for the team: how to score "No" without annotated evidence, and
+  whether to try a larger model before more prompt work.
+
+### Reproducing the yes/no diagnosis
+
+All runs used the model setup recorded in `results/yesno-diagnosis/trial_metadata.json`
+(Qwen3-4B Q4_K_M, llama.cpp b13385, context 32768, temperature 0, 120 s timeout, seed 17).
+The steps that call the model expect this server on port 18080:
+
+```bash
+llama-server -m Qwen3-4B-Q4_K_M.gguf --alias qwen3-4b --host 127.0.0.1 --port 18080 \
+  -c 32768 -np 1 -ngl 99 -ctk q8_0 -ctv q8_0 --reasoning off
+export LLM_MODEL=qwen3-4b LLM_PORT=18080 HF_HUB_OFFLINE=1 PYTHONPATH=src
+```
+
+Steps that call the model may differ on other hardware or server builds. The offline steps
+need no model; all of them were rerun on 29 December. The counts are the same;
+the control intervals above are from that rerun and differ from the first ones by about 0.002 or less.
+
+| Step | Command (from the repository root, `PYTHONPATH=src`) | Saved result |
+|---|---|---|
+| Paired trial | `python -m paperpilot.core.yesno_experiment --run-local`, see `docs/yesno-experiment.md` | `results/yesno-diagnosis/trial_trace.jsonl`, `trial_metadata.json` |
+| Trace import (offline) | `python -m paperpilot.core.evidence_failure_analysis --trace results/yesno-diagnosis/trial_trace.jsonl` | table above |
+| Evidence coverage (offline) | `python scripts/yesno_diagnosis/evidence_coverage.py` | first table, and the 18 / 10 split |
+| Training control | `python scripts/yesno_diagnosis/control.py A --local-llm --split train --limit 300 --model-version "<model_version from trial_metadata.json>" --predictions results/raw/pr26-yesno/control_A.jsonl --out results/raw/pr26-yesno/control_A.json`, then the same with `B` | `results/yesno-diagnosis/control_A.json`, `control_B.json` |
+| Control intervals (offline) | `python scripts/compare_systems.py B=<control_B.jsonl> A=<control_A.jsonl> --split train --limit 300` (without `--limit`, questions never asked count as zero) | control table |
+| Control answer types (offline) | `python scripts/yesno_diagnosis/control_answer_types.py` | yes/no accuracy row |
+| Yes/no-only prompt | `python scripts/yesno_diagnosis/yesno_only_prompt.py` | `results/yesno-diagnosis/yesno_only_prompt_output.txt` |
+
+The trace holds only question IDs, context hashes and outcome flags. The control predictions
+contain paper text, so they stay in `results/raw/` and out of Git; steps that read them need a
+local rerun of the control first.
+
 ## How to reproduce
 
 Start a local server with a context window large enough for whole papers, then:

@@ -108,3 +108,16 @@ def test_paired_difference_counts_missing_predictions_as_zero():
     assert a == {"p": [(1.0, 1.0)]} and b == {"p": [(0.0, 0.0)]}
     assert script.paired_difference(a, b, 0, 100, 1) == {"difference": 1.0, "ci95": [1.0, 1.0]}
     assert script.paired_difference(a, a, 1, 100, 1)["difference"] == 0
+
+
+def test_questions_outside_the_sample_are_not_scored_as_zero():
+    script = load_script("compare_systems")
+    asked, never = paper(), dict(paper(), id="other")
+    never["qas"] = dict(never["qas"], question_id=["q2"])
+    gold = script.to_official_gold([asked, never])
+    right = {"question_id": "q1", "predicted_answer": TARGET, "predicted_evidence": [TARGET]}
+    diluted = [script.question_scores(gold, p) for p in ([right], [])]
+    sampled = [script.question_scores(gold, p, {"q1"}) for p in ([right], [])]
+    assert script.paired_difference(*diluted, 0, 100, 1)["difference"] == 0.5
+    assert script.paired_difference(*sampled, 0, 100, 1)["difference"] == 1.0
+    assert sampled[1] == {"p": [(0.0, 0.0)]}  # Asked but missing still counts.
