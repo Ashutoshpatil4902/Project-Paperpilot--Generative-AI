@@ -71,7 +71,8 @@ and the app's `AnswerRecord` (`src/paperpilot/app/schemas.py`), 2026-12-09. Open
 |---|---|---|
 | 1 | Proposal draft, gap list, QASPER label check | PR #2 |
 | 2 | Held-out split and metrics code; regression set, citation audit tools and paper-length count prepared early | this branch |
-| 4 | Whole-paper and BM25 baseline results on development | |
+| 4 | Whole-paper and BM25 baseline results on development | PR #20, `docs/baselines.md` |
+| 6 | Integration checkpoint with the team | Passed 29 December without PDF upload, `docs/integration-checkpoint.md` |
 | 9 | Full held-out results | |
 | 10 | Ablations and citation audit | |
 | 11 | Test suite passing in a clean clone | |

@@ -797,3 +797,19 @@ Focus: Final clarifications for the yes/no diagnosis (PR #27), requested by Akhi
   evidence F1 +0.040 [0.005, 0.075]. The week 4 comparison is unchanged.
 - `evidence_coverage.py` prints the annotation split, and the model server command is documented.
   No new inference and no held-out data.
+
+## Week 6 (update) - 2026-12-29 - Krishna (Part 3)
+
+Focus: Week 6 integration checkpoint and demo check, on `part3/integration-checkpoint`.
+
+- Added `scripts/integration_checkpoint.py`: journeys J1-J5 through the API, the AI core and the
+  Part 3 metrics in under a minute. It passes with Qwen3-4B, also on the code of PR #29. PDF
+  upload is reported as not built.
+- With Qwen3-4B, 3 of the 20 regression questions were answered, 11 refused and 6 withheld for an
+  invalid citation. All 10 misleading questions were refused.
+- On the first five validation papers, 4 of 14 questions were answered and none correctly, so
+  they do not suit a demo. `docs/integration-checkpoint.md` has a rehearsed demo script with
+  other papers, and the open gaps with owners.
+- Reproduced the three startup problems Akhil found in PR #29. My approval on 22 December missed
+  them.
+- Next: agree the PDF parser owner and the final model at the sync.

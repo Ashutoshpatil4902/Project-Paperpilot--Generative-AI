@@ -1,0 +1,70 @@
+# Integration checkpoint, week 6 (Part 3)
+
+Team Guide §9: in weeks 6 and 9 all three parts must run together end to end on the development
+split. `scripts/integration_checkpoint.py` runs the journeys J1-J5 of `proposal.md` §8 through
+the HTTP API with the real AI core and scores the answers with the Part 3 metrics.
+
+```bash
+# Without a model (deterministic sentence selection)
+HF_HUB_OFFLINE=1 PYTHONPATH=src python scripts/integration_checkpoint.py
+# With the local model server from docs/baselines.md, "Reproducing the yes/no diagnosis"
+LLM_MODEL=qwen3-4b LLM_PORT=18080 HF_HUB_OFFLINE=1 PYTHONPATH=src \
+  python scripts/integration_checkpoint.py --local-llm --model-version "<version>" \
+  --out results/integration_checkpoint.json
+```
+
+Both take under a minute and exit with 1 if a step fails. An agreed feature that does not exist is
+reported as `not_built`, never as passed. The report holds no paper text.
+
+## Result, 29 December 2026: pass, with one feature missing
+
+Run on `part3/yesno-diagnosis` (`main` with PR #27), and with the same outcomes on the code of
+PR #29 (`10348a7`). Both runs used Qwen3-4B; the report is `results/integration_checkpoint.json`.
+
+| Journey | Result |
+|---|---|
+| J1 Select or upload a paper | 21 papers open with their sections. **PDF upload is not built** |
+| J2 Ask and see evidence | 20 regression questions: 3 answered, 11 refused, 6 withheld for an invalid citation. Every shown quote is exact |
+| J3 Follow-ups | Two follow-ups on a synthetic paper are right; the session is unchanged after a restart |
+| J4 Unsupported question | 10 of 10 misleading questions refused, no claim shown |
+| J5 Recover from an error | Model down and key rejected: clear error, nothing saved, same session answers after the repair. The key rejection is simulated, because the local server accepts any key |
+
+A pass means the parts work together. It does not mean the answers are good: 20 questions are too
+few to measure quality, and only 3 were answered. See `baselines.md` for quality.
+
+## Before the demo
+
+| # | Gap | Owner |
+|---|---|---|
+| 1 | The default papers are a poor demo. On the first five validation papers, 4 of 14 dataset questions were answered and none correctly. Use the papers below | Part 3, done below |
+| 2 | Papers can only be chosen by count, so the demo needs `CORE_PAPERS=23`. A setting for paper IDs would be cleaner | Part 2, proposed |
+| 3 | PDF upload (U1) is in the agreed scope for weeks 6-8 and has no parser owner | Part 1 or 2, open |
+| 4 | PR #29: a failed start still reports healthy, shows raw exception text to clients and leaves old mock sessions readable. Found by Akhil, reproduced on `10348a7` | Part 2, open |
+| 5 | Follow-ups such as "How accurate was it?" asked for clarification on both real papers tried. Only the synthetic paper shows a resolved follow-up | Part 1, to discuss |
+| 6 | 6 of 20 questions end as `invalid_citation` with this model. The final model is not agreed | All |
+
+## Demo script
+
+Needs PR #29 and the model server. Start:
+
+```bash
+ANSWER_BACKEND=core CORE_MODEL=local CORE_PAPERS=23 LLM_MODEL=qwen3-4b LLM_PORT=18080 \
+  HF_HUB_OFFLINE=1 uvicorn paperpilot.app.main:app --app-dir src
+```
+
+Rehearsed on 29 December over HTTP. Each answer took under 2 seconds.
+
+| Step | Paper | Ask | Shows |
+|---|---|---|---|
+| 1 | 1605.06083 | What is the size of the dataset? | Answer 30,000 with a quote to highlight |
+| 2 | same session | How many descriptions does it have per image? | Second turn, answer 5 |
+| 3 | same session | What is the capital of France? | Refusal without a claim |
+| 4 | 1704.06194 | What does KBQA abbreviate for | Another paper, exact answer |
+| 5 | same session | What about its accuracy? | Asks which method is meant |
+| 6 | 2002.01664 | What accuracy does the proposed model achieve? | Answer 98.24% |
+| 7 | any | Stop the model server, ask, start it, ask again | Clear error, then recovery |
+| 8 | any | Restart the app and reopen the session | History is kept |
+
+Steps 7 and 8 were checked by the checkpoint script, not by hand in the browser. The questions in
+steps 1 and 4 were chosen because the saved baseline run answered them correctly, so the demo is
+not evidence of answer quality. If asked, give the numbers in `baselines.md`.
