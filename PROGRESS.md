@@ -813,3 +813,17 @@ Focus: Week 6 integration checkpoint and demo check, on `part3/integration-check
 - Reproduced the three startup problems Akhil found in PR #29. My approval on 22 December missed
   them.
 - Next: agree the PDF parser owner and the final model at the sync.
+
+## Week 6 (update 2) - 2026-12-30 - Krishna (Part 3)
+
+Focus: Why replies are rejected for invalid citations, on `part3/citation-rejections`.
+
+- Added `scripts/citation_rejections.py` and `evaluation/citation_repair.py`. They redraft the 207
+  rejected questions of the hybrid Qwen3-4B run and test two repairs outside the app.
+- Of the 197 rejected again, 111 quote an exact sentence under the wrong ID and 49 quote part of
+  a sentence. Only 37 change or invent text, and 25 of those are nearly exact.
+- Correcting the ID leaves 86 rejected and raises answer F1 by 0.025 and evidence F1 by 0.036.
+  Also extending partial quotes leaves 42 rejected, with +0.035 and +0.051. All intervals exclude
+  zero. Details are in `docs/baselines.md`. Development data only.
+- Rechecked the three startup fixes in PR #29 on a live server and approved it.
+- Next: decide with Part 1 whether the core should correct the sentence ID.

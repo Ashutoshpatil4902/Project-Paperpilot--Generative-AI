@@ -176,6 +176,67 @@ The trace holds only question IDs, context hashes and outcome flags. The control
 contain paper text, so they stay in `results/raw/` and out of Git; steps that read them need a
 local rerun of the control first.
 
+## Why citations are rejected (2026-12-30)
+
+The hybrid run above rejected 207 of 1,005 replies for an invalid citation. Each of those
+questions was drafted again with the same model and server settings. The same draft then went
+through the unchanged AI core three times: as it was, with the sentence ID corrected (`id`), and
+with partial quotes also extended to the full sentence (`id+part`). A repair is made only when the
+quote identifies exactly one sentence in the prompt. The other 798 questions keep their saved result.
+These are diagnostics on development data. The app does not use the repairs.
+
+197 of the 207 drafts were rejected again. Their causes:
+
+| Cause | Replies |
+|---|---:|
+| Exact sentence, wrong ID | 111 |
+| Part of the cited sentence | 33 |
+| Nearly exact (similarity of at least 0.9) | 25 |
+| Part of another sentence | 16 |
+| Reworded or invented | 12 |
+
+| Measure | No repair | `id` | `id+part` |
+|---|---:|---:|---:|
+| Still rejected, of the 207 | 197 | 86 | 42 |
+| Answer F1, all 1,005 questions | 0.1701 | 0.1950 | 0.2056 |
+| Evidence F1, all 1,005 questions | 0.2201 | 0.2564 | 0.2707 |
+
+Paired differences with 95% intervals:
+
+| Compared | Answer F1 | Evidence F1 |
+|---|---:|---:|
+| `id` minus no repair | +0.025 [0.018, 0.033] | +0.036 [0.026, 0.048] |
+| `id+part` minus no repair | +0.035 [0.026, 0.046] | +0.051 [0.038, 0.064] |
+| `id+part` minus `id` | +0.011 [0.005, 0.016] | +0.014 [0.008, 0.021] |
+
+- Most rejections are reference errors: in 160 of 197 the quote is real paper text from the
+  prompt. At most 37 are changed or invented text, and 25 of those are nearly exact.
+- The recovered answers score about as well as the 777 answers accepted in the saved run: with
+  `id+part`, answer F1 0.228 against 0.217 and evidence F1 0.320 against 0.282.
+- Yes/no accuracy stays at 0%. The repairs do not address that problem.
+
+### Limits
+
+- One small model and one prompt, hybrid retrieval only.
+- 10 of the 207 drafts passed without any repair this time, so model output varies slightly
+  between runs. The repairs are therefore compared with the new "no repair" run.
+- Only questions rejected for an invalid citation were redrafted, not the 21 malformed replies.
+- With `id+part` the core cites more text than the model quoted. Whether the app should do either
+  repair is a decision for the team.
+
+To reproduce, start the model server above, then:
+
+```bash
+python scripts/citation_rejections.py --predictions results/raw/qwen3-4b_hybrid-v2.jsonl \
+  --out results/citation_rejections.json --raw results/raw/citation-rejections
+R=results/raw/citation-rejections
+python scripts/compare_systems.py none=$R/none.jsonl id=$R/id.jsonl id+part=$R/id+part.jsonl
+```
+
+`results/citation_rejections_comparison.json` holds the differences as "no repair" minus the
+other run, so its signs are reversed. The saved predictions and their `.failures.jsonl` file are
+in `results/raw/`, out of Git, so another machine must repeat the hybrid run first.
+
 ## How to reproduce
 
 Start a local server with a context window large enough for whole papers, then:

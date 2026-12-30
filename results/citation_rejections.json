@@ -1,0 +1,238 @@
+{
+  "split": "validation",
+  "dataset_fingerprint": "2e740e490c873e61",
+  "prompt_version": "cc079c4c2c36",
+  "model": "qwen3-4b",
+  "rejected_questions": 207,
+  "causes": {
+    "exact sentence, wrong id": 111,
+    "part of the cited sentence": 33,
+    "nearly exact": 25,
+    "part of another sentence": 16,
+    "reworded or invented": 12
+  },
+  "arms": {
+    "none": {
+      "outcomes": {
+        "invalid_citation": 197,
+        "not_in_paper": 5,
+        "supported": 5
+      },
+      "rejected_questions_only": {
+        "Answer F1": 0.009590582405422703,
+        "Answer F1 by type": {
+          "extractive": 0.13978494623655913,
+          "abstractive": 0.048846960167714885,
+          "boolean": 0.0,
+          "none": 1.0
+        },
+        "Evidence F1": 0.00966183574879227,
+        "Missing predictions": 197,
+        "Questions": 207,
+        "Evidence precision": 0.00966183574879227,
+        "Evidence recall": 0.00966183574879227,
+        "Yes/no accuracy": 0.0,
+        "Yes/no questions": 15,
+        "Unanswerable precision": 0.0,
+        "Unanswerable recall": 0.0,
+        "Unknown citations dropped": 0,
+        "Status counts": {
+          "not_in_paper": 5,
+          "supported": 5
+        },
+        "Latency ms": null,
+        "Tokens in": null,
+        "Tokens out": null
+      },
+      "all_questions": {
+        "Answer F1": 0.17005628523338034,
+        "Answer F1 by type": {
+          "extractive": 0.15138791811383168,
+          "abstractive": 0.0775160375306601,
+          "boolean": 0.0,
+          "none": 0.8727272727272727
+        },
+        "Evidence F1": 0.22013590058366178,
+        "Missing predictions": 218,
+        "Questions": 1005,
+        "Evidence precision": 0.23349917081260363,
+        "Evidence recall": 0.21676896900777498,
+        "Yes/no accuracy": 0.0,
+        "Yes/no questions": 129,
+        "Unanswerable precision": 0.08365758754863813,
+        "Unanswerable recall": 0.7166666666666667,
+        "Unknown citations dropped": 0,
+        "Status counts": {
+          "supported": 273,
+          "not_in_paper": 514
+        },
+        "Latency ms": {
+          "n": 777,
+          "mean": 1494.8931788931789,
+          "p50": 1362,
+          "p95": 3086
+        },
+        "Tokens in": {
+          "n": 777,
+          "mean": 1082.068211068211,
+          "p50": 1044,
+          "p95": 1659
+        },
+        "Tokens out": {
+          "n": 777,
+          "mean": 60.58429858429859,
+          "p50": 58,
+          "p95": 121
+        }
+      }
+    },
+    "id": {
+      "outcomes": {
+        "invalid_citation": 86,
+        "supported": 97,
+        "not_in_paper": 24
+      },
+      "rejected_questions_only": {
+        "Answer F1": 0.1307700043031934,
+        "Answer F1 by type": {
+          "extractive": 0.2819339481202341,
+          "abstractive": 0.17291658783498337,
+          "boolean": 0.0,
+          "none": 0.16666666666666666
+        },
+        "Evidence F1": 0.18582930756843802,
+        "Missing predictions": 86,
+        "Questions": 207,
+        "Evidence precision": 0.2028985507246377,
+        "Evidence recall": 0.1821256038647343,
+        "Yes/no accuracy": 0.0,
+        "Yes/no questions": 15,
+        "Unanswerable precision": 0.0,
+        "Unanswerable recall": 0.0,
+        "Unknown citations dropped": 0,
+        "Status counts": {
+          "supported": 97,
+          "not_in_paper": 24
+        },
+        "Latency ms": null,
+        "Tokens in": null,
+        "Tokens out": null
+      },
+      "all_questions": {
+        "Answer F1": 0.19501562884814505,
+        "Answer F1 by type": {
+          "extractive": 0.17160087474092736,
+          "abstractive": 0.09287490072680427,
+          "boolean": 0.0,
+          "none": 0.8347826086956521
+        },
+        "Evidence F1": 0.2564211410480067,
+        "Missing predictions": 107,
+        "Questions": 1005,
+        "Evidence precision": 0.2733001658374793,
+        "Evidence recall": 0.25229135706747646,
+        "Yes/no accuracy": 0.0,
+        "Yes/no questions": 129,
+        "Unanswerable precision": 0.08067542213883677,
+        "Unanswerable recall": 0.7166666666666667,
+        "Unknown citations dropped": 0,
+        "Status counts": {
+          "supported": 365,
+          "not_in_paper": 533
+        },
+        "Latency ms": {
+          "n": 777,
+          "mean": 1494.8931788931789,
+          "p50": 1362,
+          "p95": 3086
+        },
+        "Tokens in": {
+          "n": 777,
+          "mean": 1082.068211068211,
+          "p50": 1044,
+          "p95": 1659
+        },
+        "Tokens out": {
+          "n": 777,
+          "mean": 60.58429858429859,
+          "p50": 58,
+          "p95": 121
+        }
+      }
+    },
+    "id+part": {
+      "outcomes": {
+        "not_in_paper": 34,
+        "invalid_citation": 42,
+        "supported": 131
+      },
+      "rejected_questions_only": {
+        "Answer F1": 0.18192380814919965,
+        "Answer F1 by type": {
+          "extractive": 0.2710709133210306,
+          "abstractive": 0.17778222146421777,
+          "boolean": 0.0,
+          "none": 0.2
+        },
+        "Evidence F1": 0.25507246376811593,
+        "Missing predictions": 42,
+        "Questions": 207,
+        "Evidence precision": 0.27697262479871176,
+        "Evidence recall": 0.2513687600644122,
+        "Yes/no accuracy": 0.0,
+        "Yes/no questions": 15,
+        "Unanswerable precision": 0.029411764705882353,
+        "Unanswerable recall": 0.14285714285714285,
+        "Unknown citations dropped": 0,
+        "Status counts": {
+          "not_in_paper": 34,
+          "supported": 131
+        },
+        "Latency ms": null,
+        "Tokens in": null,
+        "Tokens out": null
+      },
+      "all_questions": {
+        "Answer F1": 0.20555178546120306,
+        "Answer F1 by type": {
+          "extractive": 0.17667407838213942,
+          "abstractive": 0.09619945908413079,
+          "boolean": 0.0,
+          "none": 0.8151260504201681
+        },
+        "Evidence F1": 0.27068316426525385,
+        "Missing predictions": 63,
+        "Questions": 1005,
+        "Evidence precision": 0.2885572139303483,
+        "Evidence recall": 0.2665533802847236,
+        "Yes/no accuracy": 0.0,
+        "Yes/no questions": 129,
+        "Unanswerable precision": 0.08103130755064457,
+        "Unanswerable recall": 0.7333333333333333,
+        "Unknown citations dropped": 0,
+        "Status counts": {
+          "not_in_paper": 543,
+          "supported": 399
+        },
+        "Latency ms": {
+          "n": 777,
+          "mean": 1494.8931788931789,
+          "p50": 1362,
+          "p95": 3086
+        },
+        "Tokens in": {
+          "n": 777,
+          "mean": 1082.068211068211,
+          "p50": 1044,
+          "p95": 1659
+        },
+        "Tokens out": {
+          "n": 777,
+          "mean": 60.58429858429859,
+          "p50": 58,
+          "p95": 121
+        }
+      }
+    }
+  }
+}
