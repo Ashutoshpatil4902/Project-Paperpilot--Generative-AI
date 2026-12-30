@@ -54,9 +54,22 @@ uvicorn paperpilot.app.main:app --app-dir src --reload
 ```
 
 Open <http://127.0.0.1:8000> for the web interface; API documentation is at
-<http://127.0.0.1:8000/docs>. Until Part 1's module is merged, the API runs with
-`ANSWER_BACKEND=mock`, which serves two small made-up papers in the shared answer format.
-To demonstrate failure handling, set `MOCK_FAIL` to `timeout`, `rate_limit`, `auth` or `malformed`.
+<http://127.0.0.1:8000/docs>. `ANSWER_BACKEND` in `.env` chooses where answers come from:
+
+- `mock` (default): two small made-up papers in the shared answer format. No data or model
+  needed. To demonstrate failure handling, set `MOCK_FAIL` to `timeout`, `rate_limit`, `auth`
+  or `malformed`.
+- `core`: Part 1's AI core (hybrid search and citation-checked answers) on `CORE_PAPERS`
+  papers from the `CORE_SPLIT` QASPER split (`validation` or `train`; the held-out `test`
+  split is refused). `CORE_MODEL=sentence` uses deterministic sentence selection and needs no
+  LLM; `CORE_MODEL=local` uses the local model set by `LLM_MODEL` and `LLM_PORT`. The QASPER
+  data and the encoder must be downloaded first (see `docs/end-to-end-integration.md`). Use a
+  single worker, and keep `--reload` off. If the core cannot start, the server still runs and
+  every request returns `backend_unavailable` (503) with the reason.
+
+```bash
+ANSWER_BACKEND=core CORE_PAPERS=5 HF_HUB_OFFLINE=1 uvicorn paperpilot.app.main:app --app-dir src
+```
 
 | Method | Path | Purpose |
 |---|---|---|

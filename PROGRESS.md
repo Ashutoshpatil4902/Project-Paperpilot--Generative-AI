@@ -734,6 +734,59 @@ from `ddd210e` (PR #20).
   offline. All 38 passed. No inference or model downloads. Next, confirm the
   matching Qwen3-4B server and obtain approval before running the paired trial.
 
+## Week 4 (update 2) - 2026-12-17 - Ashutosh (Part 2)
+
+Completed:
+- PR #25 (sentence-level citation check, section navigator fix) approved by Krishna and merged.
+  `main` after the merge: 276 tests pass.
+- Reviewed and approved PR #20 (Krishna, hybrid / BM25 / whole-paper baselines on the
+  development split): 286 tests pass, the held-out split check is unchanged, no conflicts with
+  `main`, and the results use the validation split only. Noted for Part 1: 0 of 129 yes/no
+  questions were answered correctly, probably because the prompt has no yes/no example.
+
+Review feedback received:
+- From Krishna on PR #25: the stricter check accepted all 78,642 single- and two-sentence citations
+  built from the 281 validation papers, and the sentence baseline scores did not change. Two
+  non-blocking suggestions, accepted for the next Part 2 push:
+  1. An item may still cite more sentences than its quote covers; reject it when the quote still
+     fits without the first or the last cited sentence (`docs/interfaces.md` §2, rule 3).
+  2. The evidence panel shows the raw heading; use the navigator's labels there too.
+
+Links: PR #20, PR #25
+
+Next:
+- Krishna's two suggestions from PR #25, then paper upload.
+
+## Week 4 (update 3) - 2026-12-17 - Ashutosh (Part 2)
+
+Completed:
+- `ANSWER_BACKEND=core` now starts Part 1's AI core from the normal app
+  (`uvicorn paperpilot.app.main:app`). Before, it looked for a module `paperpilot_core` that does
+  not exist, so the real AI only ran through Part 1's separate demo command. New settings:
+  `CORE_SPLIT` (validation or train; the held-out test split is refused), `CORE_PAPERS` and
+  `CORE_MODEL` (sentence selection without an LLM, or the local model). If the core cannot start,
+  the server still runs and every request returns `backend_unavailable` (503) with the reason.
+  Week 5 Part 2 deliverable ("connected to Part 1's first real output").
+- Krishna's two suggestions from the PR #25 review:
+  - A citation that lists more sentences than its quote covers is rejected (the quote must not
+    fit without the first or the last cited sentence; `docs/interfaces.md` section 2, rule 3).
+  - The evidence panel uses the navigator's section labels ("Introduction (2)",
+    "Untitled section N").
+
+Experiments and results:
+- `pytest -q`: 286 passed. 7 new tests for the core wiring (answer through the normal app with an
+  offline encoder, clear 503 when the data is missing, mock still the default, bad settings
+  rejected) and 3 new citation tests.
+- Browser check with Playwright: the evidence line for a quote from the second "Introduction"
+  reads "Introduction (2)", matching the navigator. No JavaScript errors.
+- Not run here: the real AI core on downloaded QASPER data, because this environment cannot
+  download the dataset or the encoder. The tests replace both.
+
+Links: PR #25 review, branch `part2/core-backend`
+
+Next:
+- Paper upload (U1). The PDF-to-sections parser needs an owner (Part 1 or Part 2).
+
 ## Week 4 (update) - 2026-12-17 - Krishna (Part 3)
 
 Focus: Why no system answers yes/no questions, on `part3/yesno-diagnosis`; review of PR #26.
@@ -761,6 +814,39 @@ Focus: Offline evidence attribution on `part1/evidence-failure-analysis` from PR
 - All 25 focused tests passed across `test_evidence_failure_analysis.py` and
   `test_yesno_experiment.py`. Next, import the paired traces to distinguish
   missing boolean attempts from parsing, citation and verification failures.
+
+## Week 5 - 2026-12-22 - Ashutosh (Part 2)
+
+Completed:
+- Rebased `part2/core-backend` onto `main` after PRs #20 and #26 were merged. The only conflict
+  was in PROGRESS.md; every entry from both sides was kept. Opened PR #29 (core wiring and the
+  PR #25 review fixes). It was closed by mistake on 22 December and reopened the same day with no
+  changes.
+- Resolved the PROGRESS.md conflict on Krishna's PR #27 by merging `main` into
+  `part3/yesno-diagnosis`. Akhil's 17 December entry and Krishna's yes/no entry are both kept,
+  in that order, since Krishna's entry reports his review of Akhil's experiment. No content
+  was changed.
+
+Reviews:
+- Approved Akhil's PR #28 (offline evidence coverage for the 20 frozen yes/no validation
+  questions). It adds new files only and does not change app behaviour. 311 tests passed on the
+  branch, it is up to date with `main`, and it reads only the validation split.
+- Read Krishna's PR #27 (docs only: the PR #26 trial results). Its numbers match his PR #26
+  review. Because I pushed the merge commit, an approval from Akhil is also needed.
+
+Experiments and results:
+- `pytest -q`: 308 passed on PR #29 after the rebase, 298 on PR #27 after the conflict fix and
+  311 on PR #28.
+
+Open for the team:
+- How to score "No" answers without evidence in the paper (6 of the 10 "No" questions in the
+  PR #26 sample), and whether to try a larger model than Qwen3-4B. For the app, these answers
+  would show as `not_in_paper`.
+
+Links: PR #27, PR #28, PR #29
+
+Next:
+- Paper upload (U1). The PDF-to-sections parser needs an owner (Part 1 or Part 2).
 
 ## Week 5 - 2026-12-22 - Krishna (Part 3)
 
@@ -816,3 +902,43 @@ Focus: Week 6 integration checkpoint and demo check, on `part3/integration-check
   the hash covers question IDs only. `regression.verify` now accepts only train and validation,
   before any data is loaded, with regression tests.
 - Next: agree the PDF parser owner and the final model at the sync.
+
+## Week 6 - 2026-12-30 - Ashutosh (Part 2)
+
+Focus: Krishna's change request on PR #29 (`part2/core-backend`).
+
+Feedback received:
+- Krishna approved PR #29 on 22 December after running it with the cached QASPER data:
+  `/api/health` reported the core, papers and sections loaded, four questions answered or
+  refused correctly, and a session came back after a restart.
+- On 29 December he replaced that approval with a change request. He reproduced three startup
+  problems Akhil had found by making the QASPER loader fail with `ANSWER_BACKEND=core`.
+
+Completed:
+- `/api/health` reports the backend in use. A core that failed to start now shows as
+  `{"status": "unavailable", "backend": "unavailable"}` instead of a working core. It still
+  returns 200, so the interface loads and shows the problem.
+- The client gets a fixed message ("The AI core could not start. See the server log...").
+  The exception text, which can contain file paths, goes only to the server log.
+- Sessions are not served while the core is unavailable: reading, creating or asking in a
+  session returns `backend_unavailable` (503). The fallback app also uses its own session
+  folder, so sessions created with `ANSWER_BACKEND=mock` are never mixed in.
+- One regression test for each problem. All three fail on the previous commit (`10348a7`).
+- Merged `main` into the branch. The PROGRESS.md conflict was resolved by keeping every entry,
+  in date order.
+
+Team updates since 22 December:
+- PR #28 (Akhil, evidence coverage) merged on 22 December after my approval.
+- PR #27 (Krishna, yes/no diagnosis) merged on 29 December after Akhil's approval.
+- PR #30 (Krishna, week 6 integration checkpoint) is open. Krishna reports that the checkpoint
+  passes on PR #29 with Qwen3-4B (`CORE_MODEL=local`).
+
+Experiments and results:
+- `pytest -q`: 325 passed after merging `main`.
+
+Links: PR #29 review, PR #30
+
+Next:
+- Krishna's demo notes from the PR #29 review: the demo `.env` must set `LLM_PORT` to the
+  llama.cpp server's port, and the demo should use `CORE_MODEL=local`.
+- Paper upload (U1), listed for weeks 6-8. The PDF-to-sections parser still needs an owner.
