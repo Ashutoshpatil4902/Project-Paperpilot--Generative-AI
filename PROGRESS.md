@@ -883,3 +883,43 @@ Focus: Final clarifications for the yes/no diagnosis (PR #27), requested by Akhi
   evidence F1 +0.040 [0.005, 0.075]. The week 4 comparison is unchanged.
 - `evidence_coverage.py` prints the annotation split, and the model server command is documented.
   No new inference and no held-out data.
+
+## Week 6 - 2026-12-30 - Ashutosh (Part 2)
+
+Focus: Krishna's change request on PR #29 (`part2/core-backend`).
+
+Feedback received:
+- Krishna approved PR #29 on 22 December after running it with the cached QASPER data:
+  `/api/health` reported the core, papers and sections loaded, four questions answered or
+  refused correctly, and a session came back after a restart.
+- On 29 December he replaced that approval with a change request. He reproduced three startup
+  problems Akhil had found by making the QASPER loader fail with `ANSWER_BACKEND=core`.
+
+Completed:
+- `/api/health` reports the backend in use. A core that failed to start now shows as
+  `{"status": "unavailable", "backend": "unavailable"}` instead of a working core. It still
+  returns 200, so the interface loads and shows the problem.
+- The client gets a fixed message ("The AI core could not start. See the server log...").
+  The exception text, which can contain file paths, goes only to the server log.
+- Sessions are not served while the core is unavailable: reading, creating or asking in a
+  session returns `backend_unavailable` (503). The fallback app also uses its own session
+  folder, so sessions created with `ANSWER_BACKEND=mock` are never mixed in.
+- One regression test for each problem. All three fail on the previous commit (`10348a7`).
+- Merged `main` into the branch. The PROGRESS.md conflict was resolved by keeping every entry,
+  in date order.
+
+Team updates since 22 December:
+- PR #28 (Akhil, evidence coverage) merged on 22 December after my approval.
+- PR #27 (Krishna, yes/no diagnosis) merged on 29 December after Akhil's approval.
+- PR #30 (Krishna, week 6 integration checkpoint) is open. Krishna reports that the checkpoint
+  passes on PR #29 with Qwen3-4B (`CORE_MODEL=local`).
+
+Experiments and results:
+- `pytest -q`: 325 passed after merging `main`.
+
+Links: PR #29 review, PR #30
+
+Next:
+- Krishna's demo notes from the PR #29 review: the demo `.env` must set `LLM_PORT` to the
+  llama.cpp server's port, and the demo should use `CORE_MODEL=local`.
+- Paper upload (U1), listed for weeks 6-8. The PDF-to-sections parser still needs an owner.
