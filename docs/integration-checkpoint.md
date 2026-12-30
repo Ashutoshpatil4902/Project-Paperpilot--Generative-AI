@@ -18,10 +18,13 @@ reported as `not_built`, never as passed. The report holds no paper text.
 Only the train and validation splits are accepted; anything else stops the run before data is
 loaded.
 
-## Result, 29 December 2026: pass, with one feature missing
+The report has two separate parts. `execution` says whether the parts ran together, and only it sets
+the exit code. `answer_quality` compares the answers with the QASPER references.
 
-Run on `part3/yesno-diagnosis` (`main` with PR #27), and with the same outcomes on the code of
-PR #29 (`10348a7`). Both runs used Qwen3-4B; the report is `results/integration_checkpoint.json`.
+## Execution, 30 December 2026: pass, with one feature missing
+
+Run with Qwen3-4B on this branch merged with `main` (PR #27 and PR #29). The outcomes are the same
+as on 29 December. The report is `results/integration_checkpoint.json`.
 
 | Journey | Result |
 |---|---|
@@ -31,8 +34,22 @@ PR #29 (`10348a7`). Both runs used Qwen3-4B; the report is `results/integration_
 | J4 Unsupported question | 10 of 10 misleading questions refused, no claim shown |
 | J5 Recover from an error | Model down and key rejected: clear error, nothing saved, same session answers after the repair. The key rejection is simulated, because the local server accepts any key |
 
-A pass means the parts work together. It does not mean the answers are good: 20 questions are too
-few to measure quality, and only 3 were answered. See `baselines.md` for quality.
+A pass means the parts work together. It does not mean the answers are correct.
+
+## Answer quality on the same 20 questions
+
+| Measure | Result |
+|---|---|
+| Answers shown | 3 of 20 |
+| Shown answers that match a reference exactly | 0 of 3 |
+| Answer F1 of the shown answers | 0.18, 0.26, 0.93 |
+| Evidence F1 of the shown answers | 1.00, 0.67, 0.67 |
+| Answer F1, all 20 questions | 0.27 |
+| Evidence F1, all 20 questions | 0.37 |
+
+An exact match is strict for a free-text answer, so 0 of 3 does not prove that all three are wrong.
+The scores over all 20 also give credit for refusing unanswerable questions. Twenty questions are
+too few to measure quality. See `baselines.md` for that.
 
 ## Before the demo
 
@@ -41,13 +58,13 @@ few to measure quality, and only 3 were answered. See `baselines.md` for quality
 | 1 | The default papers are a poor demo. On the first five validation papers, 4 of 14 dataset questions were answered and none correctly. Use the papers below | Part 3, done below |
 | 2 | Papers can only be chosen by count, so the demo needs `CORE_PAPERS=23`. A setting for paper IDs would be cleaner | Part 2, proposed |
 | 3 | PDF upload (U1) is in the agreed scope for weeks 6-8 and has no parser owner | Part 1 or 2, open |
-| 4 | PR #29: a failed start still reports healthy, shows raw exception text to clients and leaves old mock sessions readable. Found by Akhil, reproduced on `10348a7` | Part 2, open |
+| 4 | A failed start reported healthy, showed raw exception text to clients and left old mock sessions readable. Found by Akhil | Part 2, fixed in PR #29 |
 | 5 | Follow-ups such as "How accurate was it?" asked for clarification on both real papers tried. Only the synthetic paper shows a resolved follow-up | Part 1, to discuss |
 | 6 | 6 of 20 questions end as `invalid_citation` with this model. The final model is not agreed | All |
 
 ## Demo script
 
-Needs PR #29 and the model server. Start:
+Needs the model server. Start:
 
 ```bash
 ANSWER_BACKEND=core CORE_MODEL=local CORE_PAPERS=23 LLM_MODEL=qwen3-4b LLM_PORT=18080 \
