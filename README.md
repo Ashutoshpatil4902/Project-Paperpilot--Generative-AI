@@ -59,16 +59,21 @@ Open <http://127.0.0.1:8000> for the web interface; API documentation is at
 - `mock` (default): two small made-up papers in the shared answer format. No data or model
   needed. To demonstrate failure handling, set `MOCK_FAIL` to `timeout`, `rate_limit`, `auth`
   or `malformed`.
-- `core`: Part 1's AI core (hybrid search and citation-checked answers) on `CORE_PAPERS`
-  papers from the `CORE_SPLIT` QASPER split (`validation` or `train`; the held-out `test`
+- `core`: Part 1's AI core (hybrid search and citation-checked answers) on the papers in
+  `CORE_PAPER_IDS` (QASPER IDs separated by commas, in the order shown), or else the first
+  `CORE_PAPERS` papers, from the `CORE_SPLIT` QASPER split (`validation` or `train`; the held-out `test`
   split is refused). `CORE_MODEL=sentence` uses deterministic sentence selection and needs no
   LLM; `CORE_MODEL=local` uses the local model set by `LLM_MODEL` and `LLM_PORT`. The QASPER
   data and the encoder must be downloaded first (see `docs/end-to-end-integration.md`). Use a
-  single worker, and keep `--reload` off. If the core cannot start, the server still runs and
-  every request returns `backend_unavailable` (503) with the reason.
+  single worker, and keep `--reload` off. If the core cannot start (for example a listed paper
+  is not in the split), the server still runs, `/api/health` reports `unavailable` and every
+  request returns `backend_unavailable` (503). The reason is in the server log.
 
 ```bash
 ANSWER_BACKEND=core CORE_PAPERS=5 HF_HUB_OFFLINE=1 uvicorn paperpilot.app.main:app --app-dir src
+# or exactly these papers, for example the ones in the demo script
+ANSWER_BACKEND=core CORE_PAPER_IDS=1605.06083,1704.06194,2002.01664 HF_HUB_OFFLINE=1 \
+  uvicorn paperpilot.app.main:app --app-dir src
 ```
 
 | Method | Path | Purpose |
