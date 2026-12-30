@@ -923,3 +923,37 @@ Next:
 - Krishna's demo notes from the PR #29 review: the demo `.env` must set `LLM_PORT` to the
   llama.cpp server's port, and the demo should use `CORE_MODEL=local`.
 - Paper upload (U1), listed for weeks 6-8. The PDF-to-sections parser still needs an owner.
+
+## Week 6 (update) - 2026-12-30 - Ashutosh (Part 2)
+
+Completed:
+- PR #29 merged by Krishna on 30 December, after he rechecked the three startup fixes on
+  `3da2c16` (325 tests, a failed start on a live server, a working core). I had also asked Akhil
+  to review; it was merged before he did, so any feedback from him goes in a follow-up.
+- `CORE_PAPER_IDS` (gap 2 in `docs/integration-checkpoint.md`, PR #30): the core loads exactly the
+  QASPER papers listed, in that order, instead of the first `CORE_PAPERS`. The demo can use its
+  three papers directly instead of `CORE_PAPERS=23`. IDs are checked when the settings load
+  (arXiv format, no repeats, at most 50). Only `train` or `validation` is read, so a held-out
+  paper is never found. A missing ID stops the core, with the ID in the server log only.
+  Without `CORE_PAPER_IDS` nothing changes.
+
+Reviews:
+- PR #30 (Krishna, week 6 integration checkpoint): resolved its PROGRESS.md conflict with `main`
+  (both entries kept, 338 tests). Reviewed it: the development-split check rejects numbers,
+  lists, wrong case, padded strings, slices and a missing value before any data loads. Asked for
+  gap 4 to be marked fixed and for tests with non-string splits. Krishna had already done both in
+  `ad53ca9`, pushed a few minutes before my review, so I dismissed my change request. PR #30 now
+  waits for Akhil's re-review.
+
+Experiments and results:
+- `pytest -q`: 343 passed. 18 new tests for `CORE_PAPER_IDS` with a fake QASPER loader: order
+  kept, reading stops once every paper is found, missing ID gives 503 with the ID only in the
+  log, the test split is never read, the count path is unchanged, and 14 valid and invalid
+  settings values.
+- Not run here: the setting on the downloaded QASPER data, which this environment cannot
+  download.
+
+Links: PR #29, PR #30, branch `part2/paper-ids`
+
+Next:
+- Paper upload (U1). The PDF-to-sections parser still needs an owner (Part 1 or Part 2).
