@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import errors
 from .answer_backend import AnswerBackend, UnavailableBackend, make_backend, validate_record
-from .config import Settings, load_settings
+from .config import CORE_SPLITS, Settings, load_settings
 from .schemas import (
     AnswerRecord,
     AskRequest,
@@ -158,11 +158,36 @@ def create_app(settings: Settings | None = None, backend: AnswerBackend | None =
     return app
 
 
+def papers_by_id(split: str, paper_ids: tuple[str, ...]) -> list:
+    """The QASPER papers named in CORE_PAPER_IDS, in the order given.
+
+    Only a development split is read (the settings refuse "test"), so a held-out paper can
+    never be loaded this way: its ID is simply not found. A missing ID stops the start-up
+    with its name in the server log.
+    """
+    from paperpilot.core.dataset import load_qasper
+    from paperpilot.core.documents import from_qasper
+
+    if split not in CORE_SPLITS:  # checked again here, before any data is read
+        raise ValueError(f"CORE_SPLIT must be one of {', '.join(CORE_SPLITS)}")
+    wanted, found = set(paper_ids), {}
+    for row in load_qasper(split):
+        if str(row["id"]) in wanted:
+            found[str(row["id"])] = row
+            if len(found) == len(wanted):
+                break
+    missing = [i for i in paper_ids if i not in found]
+    if missing:
+        raise LookupError(f"CORE_PAPER_IDS not in the {split} split: {', '.join(missing)}")
+    return [from_qasper(found[i]) for i in paper_ids]
+
+
 def create_configured_app(settings: Settings | None = None) -> FastAPI:
     """The app `uvicorn paperpilot.app.main:app` serves, chosen by ANSWER_BACKEND.
 
     mock: fixed answers from two made-up papers (default; no data or model needed).
-    core: Part 1's AI core on CORE_PAPERS papers from the CORE_SPLIT QASPER split. If
+    core: Part 1's AI core on the CORE_PAPER_IDS papers, or else the first CORE_PAPERS
+    papers, from the CORE_SPLIT QASPER split. If
     the core cannot start (data not downloaded, encoder missing, no local model), the
     server still starts and every request returns 503 with the reason.
     """
@@ -177,7 +202,10 @@ def create_configured_app(settings: Settings | None = None) -> FastAPI:
             from paperpilot.core.provider import LocalChat
 
             model = LocalChat.from_env()
-        papers = bootstrap.development_papers(settings.core_split, settings.core_papers)
+        if settings.core_paper_ids:
+            papers = papers_by_id(settings.core_split, settings.core_paper_ids)
+        else:
+            papers = bootstrap.development_papers(settings.core_split, settings.core_papers)
         return bootstrap.build_app(papers, workspace_id=f"qasper-{settings.core_split}",
                                    settings=settings, model=model)
     except Exception as exc:  # noqa: BLE001 - any start-up failure becomes a clear 503
