@@ -884,6 +884,28 @@ Focus: Final clarifications for the yes/no diagnosis (PR #27), requested by Akhi
 - `evidence_coverage.py` prints the annotation split, and the model server command is documented.
   No new inference and no held-out data.
 
+## Week 6 (update) - 2026-12-29 - Krishna (Part 3)
+
+Focus: Week 6 integration checkpoint and demo check, on `part3/integration-checkpoint`.
+
+- Added `scripts/integration_checkpoint.py`: journeys J1-J5 through the API, the AI core and the
+  Part 3 metrics in under a minute. It passes with Qwen3-4B, also on the code of PR #29. PDF
+  upload is reported as not built.
+- With Qwen3-4B, 3 of the 20 regression questions were answered, 11 refused and 6 withheld for an
+  invalid citation. All 10 misleading questions were refused.
+- On the first five validation papers, 4 of 14 questions were answered and none correctly, so
+  they do not suit a demo. `docs/integration-checkpoint.md` has a rehearsed demo script with
+  other papers, and the open gaps with owners.
+- Reproduced the three startup problems Akhil found in PR #29. My approval on 22 December missed
+  them.
+- Akhil's review of PR #30: changing `source_split` to `test` passed the manifest check, because
+  the hash covers question IDs only. `regression.verify` now accepts only train and validation,
+  before any data is loaded, with regression tests.
+- 30 December: the report now separates `execution` from `answer_quality`, as Akhil asked. Rerun
+  with Qwen3-4B on `main` with PR #29: execution passes, but none of the 3 answers shown matches
+  a reference exactly (answer F1 0.18, 0.26 and 0.93).
+- Next: agree the PDF parser owner and the final model at the sync.
+
 ## Week 6 - 2026-12-30 - Ashutosh (Part 2)
 
 Focus: Krishna's change request on PR #29 (`part2/core-backend`).
