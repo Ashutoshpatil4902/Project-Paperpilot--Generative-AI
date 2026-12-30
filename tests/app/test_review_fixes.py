@@ -61,9 +61,12 @@ def ev(section="Experiments", paragraph_id="p-010", sentence_ids=(0,), quote=REA
         [ev(sentence_ids=(0,), quote=SECOND_SENTENCE)],           # real quote, wrong sentence id
         [ev(sentence_ids=(1, 0), quote=REAL_QUOTE)],              # sentence ids out of order
         [ev(sentence_ids=(0, 0), quote=REAL_QUOTE)],              # repeated sentence id
+        [ev(sentence_ids=(0, 1), quote=REAL_QUOTE)],              # cites 2 sentences, quotes the 1st
+        [ev(sentence_ids=(0, 1), quote=SECOND_SENTENCE)],         # cites 2 sentences, quotes the 2nd
     ],
     ids=["invented-quote", "unknown-paragraph", "wrong-paragraph", "wrong-section",
-         "bad-sentence-id", "one-bad-item", "wrong-sentence-id", "unordered-ids", "repeated-id"],
+         "bad-sentence-id", "one-bad-item", "wrong-sentence-id", "unordered-ids", "repeated-id",
+         "extra-last-sentence", "extra-first-sentence"],
 )
 def test_invented_citations_are_rejected_and_not_saved(tmp_path, evidence):
     client = client_for(tmp_path, _FixedAnswer(evidence))
@@ -78,9 +81,10 @@ def test_invented_citations_are_rejected_and_not_saved(tmp_path, evidence):
     [
         ev(sentence_ids=(1,), quote=SECOND_SENTENCE),                      # the right sentence
         ev(sentence_ids=(0, 1), quote=REAL_QUOTE + " " + SECOND_SENTENCE),  # quote over two sentences
+        ev(sentence_ids=(0, 1), quote=REAL_QUOTE[-20:] + " " + SECOND_SENTENCE[:15]),  # across the boundary
         ev(sentence_ids=(), quote=SECOND_SENTENCE),                         # no ids: whole paragraph
     ],
-    ids=["second-sentence", "two-sentences", "no-sentence-ids"],
+    ids=["second-sentence", "two-sentences", "across-boundary", "no-sentence-ids"],
 )
 def test_quote_inside_the_cited_sentences_is_accepted(tmp_path, evidence):
     client = client_for(tmp_path, _FixedAnswer([evidence]))

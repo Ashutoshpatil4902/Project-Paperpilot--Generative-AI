@@ -183,7 +183,9 @@ function selectAnswer(box, record) {
   }
   for (const item of record.evidence) {
     const q = el("div", "quote" + (record.status === "inferred" ? " inferred" : ""), "“" + item.quote + "”");
-    q.appendChild(el("span", "where", `${item.section} · ${item.paragraph_id} · sentence ${item.sentence_ids.join(", ")}`));
+    // Same label as the section navigator, so "Introduction (2)" and "Untitled section N" match.
+    const label = sectionLabels(state.paper.sections)[sectionOf(item.paragraph_id)] || item.section;
+    q.appendChild(el("span", "where", `${label} · ${item.paragraph_id} · sentence ${item.sentence_ids.join(", ")}`));
     q.onclick = () => showEvidenceSection(record, item);
     ev.appendChild(q);
   }
