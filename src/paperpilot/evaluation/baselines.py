@@ -7,6 +7,7 @@ whole-paper  Every paragraph sentence of the paper in one prompt, no retrieval.
 from __future__ import annotations
 
 import hashlib
+import random
 
 import httpx
 
@@ -69,3 +70,9 @@ class Meter(httpx.BaseTransport):
 
     def close(self):
         """LocalChat opens one client per call. Keep the shared transport usable."""
+
+
+def sample_questions(rows, limit, seed):
+    """Reproducible random question IDs across all papers, independent of row order."""
+    ids = sorted(qid for row in rows for qid in row["qas"]["question_id"])
+    return set(random.Random(seed).sample(ids, min(limit, len(ids))))
