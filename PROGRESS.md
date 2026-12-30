@@ -898,6 +898,12 @@ Focus: Week 6 integration checkpoint and demo check, on `part3/integration-check
   other papers, and the open gaps with owners.
 - Reproduced the three startup problems Akhil found in PR #29. My approval on 22 December missed
   them.
+- Akhil's review of PR #30: changing `source_split` to `test` passed the manifest check, because
+  the hash covers question IDs only. `regression.verify` now accepts only train and validation,
+  before any data is loaded, with regression tests.
+- 30 December: the report now separates `execution` from `answer_quality`, as Akhil asked. Rerun
+  with Qwen3-4B on `main` with PR #29: execution passes, but none of the 3 answers shown matches
+  a reference exactly (answer F1 0.18, 0.26 and 0.93).
 - Next: agree the PDF parser owner and the final model at the sync.
 
 ## Week 6 - 2026-12-30 - Ashutosh (Part 2)

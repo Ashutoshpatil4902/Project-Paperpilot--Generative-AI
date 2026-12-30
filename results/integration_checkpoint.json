@@ -6,127 +6,144 @@
   "model": "qwen3-4b",
   "model_version": "Qwen/Qwen3-4B-GGUF Q4_K_M (sha256 7485fe6f11af), llama.cpp b13385 CUDA, context 32768, KV cache q8_0, reasoning off, one slot, RTX 5050 Laptop 8 GB",
   "prompt_version": "cc079c4c2c36",
-  "result": "pass",
-  "not_built": [
-    "J1 upload a PDF"
-  ],
-  "steps": [
-    {
-      "journey": "J1",
-      "step": "every paper is listed and opens with its sections",
-      "status": "pass",
-      "papers": 21
-    },
-    {
-      "journey": "J1",
-      "step": "unknown paper gives 404",
-      "status": "pass"
-    },
-    {
-      "journey": "J1",
-      "step": "upload a PDF",
-      "status": "not_built"
-    },
-    {
-      "journey": "J2",
-      "step": "every regression question gets an answer, a refusal or a clear error",
-      "status": "pass",
-      "outcomes": {
+  "execution": {
+    "result": "pass",
+    "not_built": [
+      "J1 upload a PDF"
+    ],
+    "steps": [
+      {
+        "journey": "J1",
+        "step": "every paper is listed and opens with its sections",
+        "status": "pass",
+        "papers": 21
+      },
+      {
+        "journey": "J1",
+        "step": "unknown paper gives 404",
+        "status": "pass"
+      },
+      {
+        "journey": "J1",
+        "step": "upload a PDF",
+        "status": "not_built"
+      },
+      {
+        "journey": "J2",
+        "step": "every regression question gets an answer, a refusal or a clear error",
+        "status": "pass",
+        "outcomes": {
+          "not_in_paper": 11,
+          "invalid_citation": 6,
+          "supported": 3
+        }
+      },
+      {
+        "journey": "J2",
+        "step": "at least one answer is shown, and every quote is exact text",
+        "status": "pass",
+        "answered": 3
+      },
+      {
+        "journey": "J2",
+        "step": "every citation maps to a paragraph the evaluation knows",
+        "status": "pass"
+      },
+      {
+        "journey": "J3",
+        "step": "first question",
+        "status": "pass",
+        "error": null
+      },
+      {
+        "journey": "J3",
+        "step": "follow-up: How accurate was it?",
+        "status": "pass",
+        "error": null
+      },
+      {
+        "journey": "J3",
+        "step": "follow-up: What about its precision?",
+        "status": "pass",
+        "error": null
+      },
+      {
+        "journey": "J4",
+        "step": "no claim is shown for a misleading question",
+        "status": "pass",
+        "outcomes": {
+          "refused": 10
+        }
+      },
+      {
+        "journey": "J5",
+        "step": "backend_unavailable: clear error and nothing saved",
+        "status": "pass",
+        "error": "backend_unavailable"
+      },
+      {
+        "journey": "J5",
+        "step": "auth_failed: clear error and nothing saved",
+        "status": "pass",
+        "error": "auth_failed"
+      },
+      {
+        "journey": "J5",
+        "step": "the same session answers after the repair",
+        "status": "pass",
+        "error": null
+      },
+      {
+        "journey": "J3",
+        "step": "the session is unchanged after a server restart",
+        "status": "pass"
+      }
+    ]
+  },
+  "answer_quality": {
+    "questions": 20,
+    "answers_shown": 3,
+    "shown_exact_match": 0,
+    "shown_answer_f1": [
+      0.182,
+      0.258,
+      0.933
+    ],
+    "shown_evidence_f1": [
+      1.0,
+      0.667,
+      0.667
+    ],
+    "all_questions": {
+      "Answer F1": 0.2686608015640274,
+      "Answer F1 by type": {
+        "extractive": 0.0,
+        "abstractive": 0.2746432062561095,
+        "boolean": 0.0,
+        "none": 1.0
+      },
+      "Evidence F1": 0.36666666666666664,
+      "Missing predictions": 6,
+      "Questions": 20,
+      "Evidence precision": 0.4,
+      "Evidence recall": 0.35,
+      "Yes/no accuracy": 0.0,
+      "Yes/no questions": 5,
+      "Unanswerable precision": 0.2727272727272727,
+      "Unanswerable recall": 0.75,
+      "Unknown citations dropped": 0,
+      "Status counts": {
         "not_in_paper": 11,
-        "invalid_citation": 6,
         "supported": 3
-      }
-    },
-    {
-      "journey": "J2",
-      "step": "at least one answer is shown, and every quote is exact text",
-      "status": "pass",
-      "answered": 3
-    },
-    {
-      "journey": "J2",
-      "step": "every citation maps to a paragraph the evaluation knows",
-      "status": "pass"
-    },
-    {
-      "journey": "J3",
-      "step": "first question",
-      "status": "pass",
-      "error": null
-    },
-    {
-      "journey": "J3",
-      "step": "follow-up: How accurate was it?",
-      "status": "pass",
-      "error": null
-    },
-    {
-      "journey": "J3",
-      "step": "follow-up: What about its precision?",
-      "status": "pass",
-      "error": null
-    },
-    {
-      "journey": "J4",
-      "step": "no claim is shown for a misleading question",
-      "status": "pass",
-      "outcomes": {
-        "refused": 10
-      }
-    },
-    {
-      "journey": "J5",
-      "step": "backend_unavailable: clear error and nothing saved",
-      "status": "pass",
-      "error": "backend_unavailable"
-    },
-    {
-      "journey": "J5",
-      "step": "auth_failed: clear error and nothing saved",
-      "status": "pass",
-      "error": "auth_failed"
-    },
-    {
-      "journey": "J5",
-      "step": "the same session answers after the repair",
-      "status": "pass",
-      "error": null
-    },
-    {
-      "journey": "J3",
-      "step": "the session is unchanged after a server restart",
-      "status": "pass"
+      },
+      "Latency ms": {
+        "n": 14,
+        "mean": 1062.142857142857,
+        "p50": 747.0,
+        "p95": 2010
+      },
+      "Tokens in": null,
+      "Tokens out": null
     }
-  ],
-  "regression_metrics": {
-    "Answer F1": 0.2686608015640274,
-    "Answer F1 by type": {
-      "extractive": 0.0,
-      "abstractive": 0.2746432062561095,
-      "boolean": 0.0,
-      "none": 1.0
-    },
-    "Evidence F1": 0.36666666666666664,
-    "Missing predictions": 6,
-    "Questions": 20,
-    "Evidence precision": 0.4,
-    "Evidence recall": 0.35,
-    "Yes/no accuracy": 0.0,
-    "Yes/no questions": 5,
-    "Unanswerable precision": 0.2727272727272727,
-    "Unanswerable recall": 0.75,
-    "Unknown citations dropped": 0,
-    "Status counts": {
-      "not_in_paper": 11,
-      "supported": 3
-    },
-    "Latency ms": {
-      "n": 14,
-      "mean": 1094.2857142857142,
-      "p50": 759.0,
-      "p95": 1992
-    },
-    "Tokens in": null,
-    "Tokens out": null
   }
 }

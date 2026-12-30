@@ -4,6 +4,9 @@ Part 1's core answers, Part 2's API validates and stores, Part 3's metrics score
 goes through the HTTP API, as the web page does. The report holds IDs, codes and counts only,
 never paper text. A journey step is `pass`, `fail`, or `not_built` for an agreed feature that
 does not exist yet, so a missing feature is never reported as working.
+
+`execution` says whether the parts ran together correctly. `answer_quality` says how the answers
+compare with the QASPER references. A passing execution never implies correct answers.
 """
 from __future__ import annotations
 
@@ -48,6 +51,18 @@ def conversation_paper():
     return from_upload("checkpoint", title="Checkpoint example (synthetic)", abstract="",
                        sections=[("Results", text)], parser_version="checkpoint-v1",
                        source_bytes="\n".join(text).encode())
+
+
+def answer_quality(gold, predictions) -> dict:
+    """How the shown answers compare with the references. Being shown is not being correct."""
+    shown = [p for p in predictions if p["status"] != "not_in_paper"]
+    alone = [evaluate({pid: paper}, [p]) for p in shown for pid, paper in gold.items()
+             if paper["qas"][0]["question_id"] == p["question_id"]]
+    return {"questions": len(gold), "answers_shown": len(shown),
+            "shown_exact_match": sum(m["Answer F1"] == 1 for m in alone),
+            "shown_answer_f1": [round(m["Answer F1"], 3) for m in alone],
+            "shown_evidence_f1": [round(m["Evidence F1"], 3) for m in alone],
+            "all_questions": evaluate(gold, predictions)}
 
 
 class Switch:
@@ -144,9 +159,9 @@ def run_checkpoint(rows, questions, *, encoder, model, broken, session_dir) -> d
                   outcomes=dict(codes))
         steps.add("J2", "at least one answer is shown, and every quote is exact text",
                   answered > 0 and exact, answered=answered)
-        metrics = evaluate(gold, predictions)
+        quality = answer_quality(gold, predictions)
         steps.add("J2", "every citation maps to a paragraph the evaluation knows",
-                  metrics["Unknown citations dropped"] == 0)
+                  quality["all_questions"]["Unknown citations dropped"] == 0)
 
         # J3: follow-ups in one session.
         talk = start(api, example.doc_id)
@@ -184,7 +199,9 @@ def run_checkpoint(rows, questions, *, encoder, model, broken, session_dir) -> d
         steps.add("J3", "the session is unchanged after a server restart",
                   after.status_code == 200 and after.json() == before and bool(before["turns"]))
 
-    return {"result": "fail" if any(s["status"] == "fail" for s in steps.items) else "pass",
-            "not_built": [f"{s['journey']} {s['step']}" for s in steps.items
-                          if s["status"] == "not_built"],
-            "steps": steps.items, "regression_metrics": metrics}
+    failed = any(s["status"] == "fail" for s in steps.items)
+    return {"execution": {"result": "fail" if failed else "pass",
+                          "not_built": [f"{s['journey']} {s['step']}" for s in steps.items
+                                        if s["status"] == "not_built"],
+                          "steps": steps.items},
+            "answer_quality": quality}
