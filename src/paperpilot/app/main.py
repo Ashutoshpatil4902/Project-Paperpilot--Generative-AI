@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from dataclasses import replace
 from pathlib import Path
 
 from fastapi import FastAPI, Request
@@ -80,9 +81,23 @@ def create_app(settings: Settings | None = None, backend: AnswerBackend | None =
 
     # ---------- API ----------
 
+    def require_backend() -> AnswerBackend:
+        """The backend, or a 503 if it could not start. Used by every route that serves
+        paper or session content, so nothing is shown while the answer backend is down."""
+        backend = get_backend()
+        if isinstance(backend, UnavailableBackend):
+            raise errors.BackendUnavailable(backend.reason)
+        return backend
+
     @app.get("/api/health")
     def health() -> dict:
-        return {"status": "ok", "backend": settings.answer_backend}
+        # Reports the backend actually in use, not the one asked for in ANSWER_BACKEND: a
+        # core that failed to start shows as unavailable. Always 200, so the interface loads
+        # and can show the problem.
+        backend = state.get("backend")
+        if isinstance(backend, UnavailableBackend):
+            return {"status": "unavailable", "backend": backend.name}
+        return {"status": "ok", "backend": backend.name if backend else settings.answer_backend}
 
     @app.get("/api/papers", response_model=list[PaperSummary])
     def list_papers() -> list[PaperSummary]:
@@ -104,12 +119,13 @@ def create_app(settings: Settings | None = None, backend: AnswerBackend | None =
 
     @app.get("/api/sessions/{session_id}", response_model=Session)
     def get_session(session_id: str) -> Session:
+        require_backend()
         return store.get(session_id)
 
     @app.post("/api/sessions/{session_id}/questions", response_model=AnswerRecord)
     async def ask(session_id: str, body: AskRequest) -> AnswerRecord:
+        backend = require_backend()
         session = store.get(session_id)
-        backend = get_backend()
         paper = await run_in_threadpool(backend.get_paper, session.doc_id)
         # Known limitation: two questions sent at the same moment in one session both see
         # the history as it was before either answer. No turn is lost (add_turn re-reads
@@ -165,10 +181,14 @@ def create_configured_app(settings: Settings | None = None) -> FastAPI:
         return bootstrap.build_app(papers, workspace_id=f"qasper-{settings.core_split}",
                                    settings=settings, model=model)
     except Exception as exc:  # noqa: BLE001 - any start-up failure becomes a clear 503
-        log.exception("ANSWER_BACKEND=core could not start")
-        reason = (f"The AI core could not start ({type(exc).__name__}: {exc}). "
-                  "Check that the QASPER data and the encoder are downloaded, or use ANSWER_BACKEND=mock.")
-        return create_app(settings, UnavailableBackend(reason))
+        # The details (which may include file paths) go to the server log only; the client
+        # gets a fixed message.
+        log.exception("ANSWER_BACKEND=core could not start: %s", type(exc).__name__)
+        reason = ("The AI core could not start. See the server log for details. Check that the "
+                  "QASPER data and the encoder are downloaded, or use ANSWER_BACKEND=mock.")
+        # Its own session folder, apart from mock sessions in SESSION_DIR, as a working core has.
+        fallback = replace(settings, session_dir=settings.session_dir / "core" / "unavailable")
+        return create_app(fallback, UnavailableBackend(reason))
 
 
 app = create_configured_app()

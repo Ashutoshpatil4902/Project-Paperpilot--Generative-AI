@@ -57,18 +57,58 @@ def test_core_backend_answers_from_the_normal_app(tmp_path, fake_part1):
     assert list((tmp_path / "sessions" / "core").iterdir())
 
 
-def test_core_that_cannot_start_gives_a_clear_503(tmp_path, monkeypatch):
+SECRET_PATH = "/home/someone/private/qasper/validation.arrow"
+
+
+@pytest.fixture
+def broken_core(monkeypatch):
     def no_data(split, limit):
-        raise FileNotFoundError("QASPER validation split is not downloaded")
+        raise OSError(f"[Errno 2] No such file or directory: '{SECRET_PATH}'")
 
     monkeypatch.setattr(bootstrap, "development_papers", no_data)
+
+
+def test_core_that_cannot_start_gives_a_clear_503(tmp_path, broken_core):
     api = TestClient(create_configured_app(core_settings(tmp_path)))
-    assert api.get("/api/health").status_code == 200  # the server still runs
     r = api.get("/api/papers")
     assert r.status_code == 503
     error = r.json()["error"]
     assert error["code"] == "backend_unavailable" and not error["retryable"]
-    assert "not downloaded" in error["message"] and "ANSWER_BACKEND=mock" in error["message"]
+    assert "could not start" in error["message"] and "ANSWER_BACKEND=mock" in error["message"]
+
+
+def test_health_reports_a_core_that_failed_to_start(tmp_path, broken_core):
+    # Review of PR #29: health said {"status": "ok", "backend": "core"} while every other
+    # request failed.
+    api = TestClient(create_configured_app(core_settings(tmp_path)))
+    r = api.get("/api/health")
+    assert r.status_code == 200  # the server still runs, so the interface can show the problem
+    assert r.json() == {"status": "unavailable", "backend": "unavailable"}
+
+
+def test_start_failure_details_stay_in_the_log(tmp_path, broken_core, caplog):
+    # Review of PR #29: the exception text, with any file path in it, reached the client.
+    api = TestClient(create_configured_app(core_settings(tmp_path)))
+    for url in ("/api/papers", "/api/papers/example", "/api/health"):
+        body = api.get(url).text
+        assert SECRET_PATH not in body and "OSError" not in body and "Errno" not in body
+    assert SECRET_PATH in caplog.text  # the details are still in the server log
+
+
+def test_old_mock_sessions_are_not_served_by_an_unavailable_core(tmp_path, broken_core):
+    # Review of PR #29: a session made with ANSWER_BACKEND=mock was still readable (200)
+    # after switching to a core that could not start.
+    mock = TestClient(create_configured_app(Settings("mock", tmp_path / "sessions", 5, "")))
+    session_id = mock.post("/api/sessions", json={"doc_id": "mock-0001"}).json()["session_id"]
+    assert mock.get(f"/api/sessions/{session_id}").status_code == 200
+
+    api = TestClient(create_configured_app(core_settings(tmp_path)))
+    for r in (api.get(f"/api/sessions/{session_id}"),
+              api.post(f"/api/sessions/{session_id}/questions", json={"question": "Why?"}),
+              api.post("/api/sessions", json={"doc_id": "mock-0001"})):
+        assert r.status_code == 503 and r.json()["error"]["code"] == "backend_unavailable"
+    # The fallback keeps its own session folder, so mock sessions are never mixed in.
+    assert not (tmp_path / "sessions" / "core" / "unavailable" / f"{session_id}.json").exists()
 
 
 def test_mock_is_still_the_default(tmp_path, fake_part1):
