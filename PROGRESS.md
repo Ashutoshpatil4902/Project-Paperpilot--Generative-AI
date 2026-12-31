@@ -957,3 +957,27 @@ Links: PR #29, PR #30, branch `part2/paper-ids`
 
 Next:
 - Paper upload (U1). The PDF-to-sections parser still needs an owner (Part 1 or Part 2).
+
+## Week 6 (update) - 2026-12-31 - Ashutosh (Part 2)
+
+Feedback received:
+- Krishna approved PR #31 (`CORE_PAPER_IDS`) on 30 December after running it on the cached
+  QASPER data at `627d06e`:
+  - 343 tests passed.
+  - The demo command listed exactly 1605.06083, 1704.06194 and 2002.01664, in that order.
+  - An ID not in the split (`2101.99999`) made `/api/health` report `unavailable`, and
+    `/api/papers` returned 503 with the fixed message. The ID appeared only in the server log.
+  - With `CORE_MODEL=local` (Qwen3-4B), steps 1 to 6 of the #30 demo script gave the expected
+    results.
+- Krishna merged PR #31 the same day. `main` is identical to the approved commit and 343 tests
+  pass. This closes gap 2 of the week 6 checkpoint; Krishna will switch the demo script in #30
+  to `CORE_PAPER_IDS`.
+
+Notes for the demo:
+- Use `CORE_MODEL=local`. With the default `sentence`, the first demo question is refused.
+
+Open:
+- PR #30 (week 6 checkpoint) waits for Akhil's re-review.
+- Paper upload (U1). The PDF-to-sections parser still needs an owner (Part 1 or Part 2).
+
+Links: PR #31, PR #30
